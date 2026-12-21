@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'none'">
+<title>Kurban Takip</title>
+<style>
+:root{color-scheme:light;--ink:#1f2121;--soluk:#5d6360;--cizgi:#dcdfdc;--zemin:#f1f2f0;--kiremit:#9e3d29;--kiremit-acik:#f7e9e4;--yesil:#1c6b45;--yesil-acik:#e3f1e8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--zemin);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;padding:0 16px;border:1.5px solid var(--cizgi);border-radius:10px;background:#fff;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #d08a4a;outline-offset:2px}
+.ana{background:var(--kiremit);border-color:var(--kiremit);color:#fff}
+.sade{border-color:transparent;background:none;padding:0 10px}
+.sil{color:#a3231b}
+.ust{background:var(--ink);color:#fff}
+.ust>div,main{max-width:820px;margin:auto;padding:0 16px}
+.ust>div{padding-top:14px;padding-bottom:18px}
+.kim{display:flex;align-items:center;gap:8px}
+.kim span{margin-right:auto;color:#c9cecb;overflow-wrap:anywhere}
+.kim button,.kim a{color:#fff;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;padding:0 8px}
+.durum{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:2px 14px;margin-top:6px}
+.durum b{font-size:52px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.durum p{margin:0 0 5px;font-size:18px}
+.serit{grid-column:1/-1;height:12px;border-radius:6px;background:#4a4e4c;overflow:hidden;margin-top:10px}
+.serit i{display:block;height:100%;background:#6fc495;transition:width .3s}
+nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--cizgi)}
+nav>div{max-width:820px;margin:auto;display:flex}
+nav button{flex:1;border:0;border-bottom:4px solid transparent;border-radius:0;min-height:54px;color:var(--soluk)}
+nav button[aria-current]{color:var(--kiremit);border-color:var(--kiremit)}
+main{padding-top:20px;padding-bottom:70px}
+h1{font-size:24px;line-height:1.2;margin:0 0 14px}
+h2{font-size:18px;margin:28px 0 8px}
+form{display:grid;gap:14px}
+label{display:grid;gap:5px;font-weight:600}
+input,select{width:100%;min-height:50px;padding:0 12px;border:1.5px solid #979e9a;border-radius:10px;background:#fff;font-weight:400;font-size:17px}
+.kart{background:#fff;border:1px solid var(--cizgi);border-radius:14px;padding:18px}
+.giris{max-width:400px;margin:12vh auto 0}
+.giris input{font-size:24px;letter-spacing:.12em;text-align:center;text-transform:uppercase}
+.oneri{display:flex;flex-wrap:wrap;gap:8px}
+.oneri button{min-height:44px;padding:0 14px;font-weight:500;background:var(--zemin)}
+.hata{color:#a3231b;font-weight:600;margin:0}
+.hata:empty{display:none}
+#kopuk{background:#a3231b;color:#fff;text-align:center;padding:10px 16px;font-weight:600}
+.arac{display:grid;gap:8px;margin-bottom:14px}
+.suz{display:flex;gap:8px}
+.suz button{flex:1;padding:0 6px}
+.suz button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--cizgi);border-radius:14px;padding:10px}
+li.tamam{background:var(--yesil-acik);border-color:#bcdcc8}
+.bilgi{flex:1;min-width:0;overflow-wrap:anywhere}
+.bilgi b{display:block;font-size:19px;line-height:1.25}
+.bilgi small{display:block;color:var(--soluk);font-size:14px}
+.kes{min-width:98px;min-height:64px;padding:0 8px;background:var(--kiremit);border-color:var(--kiremit);color:#fff}
+.tamam .kes{background:#fff;border-color:var(--yesil);color:var(--yesil)}
+.kes small{display:block;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
+.pdf{min-width:70px;min-height:64px;padding:0 8px;line-height:1.2}
+.etiket{font-weight:600;color:var(--soluk);white-space:nowrap}
+.tamam .etiket{color:var(--yesil)}
+.kod{font:600 18px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.kisi,.kayit{flex-wrap:wrap}
+.kisi .bilgi,.kayit .bilgi{flex:1 1 55%}
+.islem{display:flex}
+.bos{padding:26px 16px;color:var(--soluk);text-align:center;margin:0}
+dialog{border:0;border-radius:14px;padding:22px;width:min(420px,calc(100vw - 32px));color:inherit}
+dialog::backdrop{background:#0009}
+dialog p{margin:0 0 18px;font-size:18px;overflow-wrap:anywhere}
+.dugmeler{display:flex;gap:10px;justify-content:flex-end}
+@media(prefers-reduced-motion:reduce){.serit i{transition:none}}
+</style>
+</head>
+<body>
+<div id="kopuk" role="alert" hidden>Bağlantı yok. Son işleminiz kaydedilmemiş olabilir.</div>
+<div class="ust" hidden><div>
+  <div class="kim"><span></span><a target="_blank" rel="noopener" hidden>E-tablo</a><button class="sade" id="cikis">Çıkış</button></div>
+  <div class="durum"><b></b><p></p><div class="serit"><i></i></div></div>
+</div></div>
+<nav hidden><div></div></nav>
+<main></main>
+<dialog id="onay"><p></p><div class="dugmeler"><button data-d="0">Vazgeç</button><button class="ana" data-d="1"></button></div></dialog>
+<dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
+<label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label><p class="hata" role="alert"></p>
+<div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">Kaydet</button></div></form></dialog>
+<script>
+const $ = (s, k = document) => k.querySelector(s), ana = $('main');
+const kacis = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const kucuk = s => s.toLocaleLowerCase('tr');
+const depo = {  // bazı telefonlar çerçeve içinde depolamayı kapatır; o zaman kod her açılışta sorulur
+  oku() { try { return localStorage.getItem('kurbanKod') || ''; } catch { return ''; } },
+  yaz(k) { try { k ? localStorage.setItem('kurbanKod', k) : localStorage.removeItem('kurbanKod'); } catch {} }
+};
+let kod = '', ben = null, sayfa = '', liste = [], suzgec = 'hepsi', yeniKesilen = new Set(), bekleyen = new Set(), surum = 0;
+
+const SUNUCU = 'https://script.google.com/macros/s/AKfycbx_0gt3edEF4lgBneCrTE6so-8HlJ_uoIUzi9XZLgerCONYUaJccrtFkutYjnO4muw/exec';
+async function api(islem, veri) {
+  const kesici = new AbortController(), sure = setTimeout(() => kesici.abort(), 30000);
+  let r;
+  try {
+    // Düz metin gönderilir: Google'ın sunucusu ön izin (CORS preflight) isteğini yanıtlamaz
+    const y = await fetch(SUNUCU, { method: 'POST', credentials: 'omit', signal: kesici.signal, body: JSON.stringify({ kod, islem, veri: veri || {} }) });
+    r = await y.json();
+    $('#kopuk').hidden = true;
+  } catch {
+    $('#kopuk').hidden = false;
+    throw Error('Sunucuya ulaşılamadı. Tekrar deneyin.');
+  } finally { clearTimeout(sure); }
+  if (r.hata) { if (r.giris && ben) cik(); throw Error(r.hata); }
+  return r.veri;
+}
+function form(f, gonder) {
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = $('.ana', f), h = $('.hata', f), yazi = b.textContent;
+    b.disabled = true; b.textContent = 'Bekleyin'; h.textContent = '';
+    try { await gonder(Object.fromEntries(new FormData(f))); } catch (x) { h.textContent = x.message; }
+    b.disabled = false; b.textContent = yazi;
+  };
+}
+function sor(soru, evet, tek) {
+  const d = $('#onay');
+  $('p', d).textContent = soru; $('.ana', d).textContent = evet; $('[data-d="0"]', d).hidden = !!tek;
+  d.returnValue = '0'; d.showModal();
+  return new Promise(ok => d.onclose = () => ok(d.returnValue === '1'));
+}
+$('#onay').onclick = e => { if (e.target.dataset.d) $('#onay').close(e.target.dataset.d); };
+const uyar = x => sor(x.message, 'Tamam', true);
+
+function girisEkrani(mesaj) {
+  $('.ust').hidden = $('nav').hidden = true; sayfa = '';
+  ana.innerHTML = `<form class="kart giris"><h1 style="margin:0">Kurban Takip</h1><label>Giriş kodunuz<input name="kod" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
+    <p class="hata" role="alert"></p><button class="ana">Giriş yap</button></form>`;
+  $('.hata').textContent = mesaj || '';
+  form($('form', ana), async v => { kod = v.kod; await gir(); });
+}
+async function gir() {
+  const r = await api('giris');
+  ben = r; liste = r.liste; depo.yaz(kod);
+  $('.kim span').textContent = r.ad;
+  const a = $('.kim a'); a.hidden = !r.tablo; if (r.tablo) a.href = r.tablo;
+  $('.ust').hidden = false;
+  const s = r.gorev === 'Yönetici' ? ['Kayıt', 'Kesim', 'Kişiler'] : [r.gorev];
+  $('nav').hidden = s.length < 2;
+  $('nav>div').innerHTML = s.map(x => `<button data-s="${x}">${x}</button>`).join('');
+  ac(s[0]);
+}
+function cik() { ben = null; kod = ''; liste = []; depo.yaz(''); girisEkrani(); }
+$('#cikis').onclick = cik;
+$('nav').onclick = e => { if (e.target.dataset.s) ac(e.target.dataset.s); };
+function ac(s) {
+  sayfa = s;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.s === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ({ 'Kayıt': kayitEkrani, 'Kesim': kesimEkrani, 'Kişiler': kisiEkrani })[s]();
+  ciz();
+}
+
+function kayitEkrani() {
+  ana.innerHTML = `<h1>Yeni kayıt</h1><form class="kart">
+    <label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off" placeholder="Örn. Salih Karakaya"></label>
+    <label>Niyet<input name="niyet" required maxlength="140" autocomplete="off" placeholder="Seçin ya da yazın"></label>
+    <div class="oneri">${ben.niyetler.map(n => `<button type="button">${kacis(n)}</button>`).join('')}</div>
+    <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form><h2>Kayıtlar</h2><div id="liste"></div>`;
+  const f = $('form', ana);
+  let istek = yeniIstek(), son = '';
+  $('.oneri').onclick = e => { if (e.target.type === 'button') f.niyet.value = e.target.textContent; };
+  form(f, async v => {
+    const icerik = v.ad + '\n' + v.niyet;
+    if (son && son !== icerik) istek = yeniIstek();
+    son = icerik;
+    al(await api('ekle', { ...v, istek }));
+    istek = yeniIstek(); son = ''; f.reset(); f.ad.focus();
+  });
+  $('#liste').onclick = async e => {
+    const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
+    if (!k) return;
+    if (b.dataset.is === 'duzenle') return duzenle(k);
+    if (await sor(`${k.ad} kaydı silinsin mi? Bu işlem geri alınamaz.`, 'Kaydı sil')) {
+      try { al(await api('sil', { no: k.no })); } catch (x) { uyar(x); }
+    }
+  };
+}
+const yeniIstek = () => Date.now() + '-' + Math.random().toString(36).slice(2);
+function duzenle(k) {
+  const d = $('#duzenle'), f = $('form', d);
+  f.ad.value = k.ad; f.niyet.value = k.niyet; $('.hata', f).textContent = '';
+  $('button[type=button]', f).onclick = () => d.close();
+  form(f, async v => { al(await api('duzenle', { ...v, no: k.no })); d.close(); });
+  d.showModal();
+}
+
+function kesimEkrani() {
+  suzgec = 'hepsi'; yeniKesilen.clear();
+  ana.innerHTML = `<h1>Kesim listesi</h1><div class="arac"><input type="search" aria-label="İsim ara" placeholder="İsim ara" autocomplete="off">
+    <div class="suz"><button data-f="hepsi">Hepsi</button><button data-f="bekleyen">Bekleyen</button><button data-f="kesilen">Kesilen</button></div></div><div id="liste"></div>`;
+  $('.arac input').oninput = ciz;
+  $('.suz').onclick = e => { if (e.target.dataset.f) { suzgec = e.target.dataset.f; yeniKesilen.clear(); ciz(); } };
+  $('#liste').onclick = async e => {
+    const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
+    if (!k) return;
+    if (b.className === 'pdf') { try { await pdfIndir(k); } catch { uyar(Error('PDF hazırlanamadı. Tekrar deneyin.')); } return; }
+    const kesildi = !k.kesildi;
+    if (!kesildi && !await sor(`${k.ad} için "kesildi" işareti kaldırılsın mı?`, 'İşareti kaldır')) return;
+    bekleyen.add(k.no); surum++; ciz();
+    let yeni;
+    try { yeni = await api('kes', { no: k.no, kesildi }); if (kesildi) yeniKesilen.add(k.no); } catch (x) { uyar(x); }
+    bekleyen.delete(k.no);
+    if (yeni) al(yeni); else ciz();
+  };
+}
+
+function al(yeni) { surum++; liste = yeni; ciz(); }
+async function yenile() {
+  if (!ben || document.hidden || sayfa === 'Kişiler' || bekleyen.size) return;
+  const s = ++surum;
+  try { const y = await api('liste'); if (s === surum && ben) { liste = y; ciz(); } } catch {}
+}
+let sonCizim = '';
+function yaz(html) {
+  const l = $('#liste');
+  if (l.childNodes.length && sonCizim === html) return;
+  const o = l.contains(document.activeElement) && document.activeElement, iz = o && [o.className, o.dataset.no, o.dataset.is];
+  l.innerHTML = sonCizim = html;
+  if (iz) [...l.querySelectorAll('button')].find(b => b.className === iz[0] && b.dataset.no === iz[1] && b.dataset.is === iz[2])?.focus();
+}
+function ciz() {
+  const n = liste.filter(k => k.kesildi).length, t = liste.length;
+  $('.durum b').textContent = t - n;
+  $('.durum p').textContent = t && t === n ? `kaldı. ${t} kurbanın hepsi kesildi.` : `kurban kaldı, ${n} kesildi`;
+  $('.serit i').style.width = (t ? n / t * 100 : 0) + '%';
+  if (sayfa === 'Kayıt') {
+    yaz(t ? '<ul>' + [...liste].reverse().map(k => {
+      const benim = ben.gorev === 'Yönetici' || k.ekleyen === ben.ad;
+      return `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><div class="bilgi"><b>${kacis(k.ad)}</b>${kacis(k.niyet)}<small>No ${k.no}, ekleyen ${kacis(k.ekleyen)}</small></div>
+        ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : benim ? `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>` : '<span class="etiket">Bekliyor</span>'}</li>`;
+    }).join('') + '</ul>' : '<p class="bos kart">Henüz kayıt yok. İlk ismi yukarıdan ekleyin.</p>');
+  } else if (sayfa === 'Kesim') {
+    const ara = kucuk($('.arac input').value.trim());
+    document.querySelectorAll('.suz button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === suzgec));
+    // Yeni kesilen isim "Bekleyen" listesinde yerinde kalır; satırlar parmağın altından kaymaz
+    const g = liste.filter(k => (suzgec === 'hepsi' || (suzgec === 'kesilen') === k.kesildi || (suzgec === 'bekleyen' && yeniKesilen.has(k.no))) && kucuk(k.ad).includes(ara));
+    yaz(g.length ? '<ul>' + g.map(k => `<li class="${k.kesildi ? 'tamam' : ''}">
+      <button class="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''} aria-pressed="${k.kesildi}" aria-label="${kacis(k.ad)}: kesildi">${bekleyen.has(k.no) ? 'Bekleyin' : k.kesildi ? `✓ Kesildi<small>${k.saat.slice(11)}</small>` : 'Kesildi'}</button>
+      <div class="bilgi"><b>${kacis(k.ad)}</b>${kacis(k.niyet)}</div>
+      <button class="pdf" data-no="${k.no}" aria-label="${kacis(k.ad)}: PDF indir">PDF<br>indir</button></li>`).join('') + '</ul>'
+      : `<p class="bos kart">${!t ? 'Henüz kayıt yok. Eklenen isimler burada kendiliğinden görünür.' : ara ? 'Bu isimde kayıt bulunamadı.' : suzgec === 'bekleyen' ? 'Bekleyen kurban kalmadı.' : 'Henüz kesilen yok.'}</p>`);
+  }
+}
+
+async function kisiEkrani() {
+  ana.innerHTML = `<h1>Kişiler</h1><form class="kart"><label>Ad<input name="ad" required maxlength="60" autocomplete="off"></label>
+    <label>Görev<select name="gorev"><option value="Kayıt">Kayıt: isim ve niyet girer</option><option value="Kesim">Kesim: kesildi işaretler, PDF indirir</option><option value="Yönetici">Yönetici: hepsini yapar</option></select></label>
+    <p class="hata" role="alert"></p><button class="ana">Kişiyi ekle</button></form><h2>Kayıtlı kişiler</h2><div id="kisiler"><p class="bos kart">Yükleniyor</p></div>`;
+  const f = $('form', ana), kutu = $('#kisiler');
+  let r;
+  const goster = y => {
+    r = y;
+    kutu.innerHTML = '<ul>' + r.kisiler.map((k, i) => `<li class="kisi"><div class="bilgi"><b>${kacis(k.ad)}</b>${kacis(k.gorev)}<div class="kod">${kacis(k.kod)}</div></div>
+      <div class="islem"><button class="sade" data-is="kopyala" data-i="${i}">Daveti kopyala</button>${k.ben ? '' : `<button class="sade sil" data-is="sil" data-i="${i}">Sil</button>`}</div></li>`).join('') + '</ul>';
+  };
+  form(f, async v => { goster(await api('kisiEkle', v)); f.reset(); });
+  kutu.onclick = async e => {
+    const b = e.target.closest('button'), k = b && r.kisiler[b.dataset.i];
+    if (!k) return;
+    if (b.dataset.is === 'kopyala') {
+      const t = document.createElement('textarea');
+      t.value = `Kurban Takip\n${location.origin + location.pathname}\nGiriş kodunuz: ${k.kod}`;
+      document.body.append(t); t.select();
+      const oldu = document.execCommand('copy'); t.remove();
+      b.textContent = oldu ? 'Kopyalandı' : 'Kopyalanamadı';
+      return setTimeout(() => b.textContent = 'Daveti kopyala', 2000);
+    }
+    if (await sor(`${k.ad} artık giriş yapamasın mı? Girdiği kayıtlar listede kalır.`, 'Kişiyi sil')) {
+      try { goster(await api('kisiSil', { ad: k.ad })); } catch (x) { uyar(x); }
+    }
+  };
+  try { const y = await api('kisiler'); if (sayfa === 'Kişiler') goster(y); } catch (x) { kutu.textContent = x.message; }
+}
+
+// --- PDF belgesi: tasarımı değiştirmek için belgeCiz() düzenlenir ---
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function belgeCiz(k) {
+  const c = document.createElement('canvas'), o = 2.5;
+  c.width = 842 * o; c.height = 595 * o;
+  const g = c.getContext('2d'), aile = 'Georgia, "Noto Serif", "Times New Roman", serif';
+  g.scale(o, o); g.fillStyle = '#fff'; g.fillRect(0, 0, 842, 595); g.textAlign = 'center';
+  g.strokeStyle = '#9e3d29'; g.lineWidth = 2.4; g.strokeRect(28, 28, 786, 539); g.lineWidth = .7; g.strokeRect(36, 36, 770, 523);
+  const yaz = (m, y, boy, renk = '#1f2121', kalin = '', x = 421) => { g.font = `${kalin} ${boy}px ${aile}`; g.fillStyle = renk; g.fillText(m, x, y); };
+  const sigdir = (m, boy, kalin, en) => {
+    for (;; boy--) {
+      g.font = `${kalin} ${boy}px ${aile}`;
+      const s = ['']; 
+      for (const w of m.split(' ')) { const d = (s[s.length - 1] + ' ' + w).trim(); if (s[s.length - 1] && g.measureText(d).width > en) s.push(w); else s[s.length - 1] = d; }
+      if (boy <= 8 || (s.length <= 2 && s.every(x => g.measureText(x).width <= en))) return [s, boy];
+    }
+  };
+  yaz('KURBAN KESİM BELGESİ', 116, 30, '#9e3d29', 'bold');
+  g.beginPath(); g.moveTo(331, 138); g.lineTo(511, 138); g.stroke();
+  let [s, boy] = sigdir(k.ad, 40, 'bold', 690), y = 233 - (s.length - 1) * boy * .6;
+  for (const x of s) { yaz(x, y, boy, '#1f2121', 'bold'); y += boy * 1.2; }
+  yaz(k.kesildi ? 'adına kurban kesilmiştir.' : 'adına kurban kesilecektir.', y - boy * 1.2 + 40, 18);
+  yaz('Niyet', 343, 12, '#5d6360');
+  [s, boy] = sigdir(k.niyet, 20, '', 640); y = 369;
+  for (const x of s) { yaz(x, y, boy); y += boy * 1.3; }
+  yaz('Allah kabul etsin.', 447, 17, '#9e3d29');
+  const [yil, ay, gun] = k.saat.slice(0, 10).split('-').map(Number);
+  yaz('Kesim tarihi', 505, 11, '#5d6360', '', 230);
+  yaz(k.saat ? `${gun} ${AYLAR[ay - 1]} ${yil}, ${k.saat.slice(11)}` : k.kesildi ? 'Belirtilmedi' : 'Henüz kesilmedi', 525, 14, '#1f2121', '', 230);
+  yaz('Kayıt no', 505, 11, '#5d6360', '', 612); yaz(String(k.no), 525, 14, '#1f2121', '', 612);
+  return c;
+}
+async function pdfYap(k) {
+  const c = belgeCiz(k), jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .93))).arrayBuffer());
+  const parca = [], yer = []; let boy = 0;
+  const ekle = p => { const b = typeof p === 'string' ? new TextEncoder().encode(p) : p; parca.push(b); boy += b.length; };
+  const nesne = (n, ...p) => { yer[n] = boy; ekle(`${n} 0 obj\n`); p.forEach(ekle); ekle('\nendobj\n'); };
+  const cizim = 'q 842 0 0 595 0 0 cm /R Do Q';
+  ekle('%PDF-1.4\n');
+  nesne(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  nesne(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  nesne(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << /XObject << /R 5 0 R >> >> >>');
+  nesne(4, `<< /Length ${cizim.length} >>\nstream\n${cizim}\nendstream`);
+  nesne(5, `<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
+  const x = boy;
+  ekle('xref\n0 6\n0000000000 65535 f \n' + yer.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') + `trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(parca, { type: 'application/pdf' });
+}
+async function pdfIndir(k) {
+  const a = document.createElement('a'), u = URL.createObjectURL(await pdfYap(k));
+  a.href = u; a.download = `Kurban Belgesi - ${k.ad.replace(/[\\/:*?"<>|]/g, '-')}.pdf`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+
+setInterval(yenile, 10000);
+document.addEventListener('visibilitychange', yenile);
+kod = depo.oku();
+if (kod) { ana.innerHTML = '<p class="bos">Yükleniyor</p>'; gir().catch(x => { if (!ben) girisEkrani(x.message); }); } else girisEkrani();
+</script>
+</body>
+</html>
