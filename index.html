@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#12273b">
 <title>Kurban Takip</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&family=Outfit:wght@400;500;600;700&family=Tinos&display=swap">
 <style>
 :root{color-scheme:light;--gece:#12273b;--ink:#17242f;--soluk:#5f6a70;--cizgi:#e6dccf;--zemin:#f6efe6;--mercan:#c4452c;--mercan2:#a83521;--altin:#f3b75f;--yesil:#17694a;--yesil-acik:#e4f2e9;--golge:0 1px 2px #3b271214,0 8px 24px #3b271214}
 *{box-sizing:border-box}
@@ -358,38 +358,40 @@ async function kisiEkrani() {
 }
 
 // --- PDF belgesi: tasarımı değiştirmek için belgeCiz() düzenlenir ---
-const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const ISIM_YAZI = '"Open Sans", Arial, sans-serif', NIYET_YAZI = 'Tinos, "Times New Roman", "Noto Serif", serif';
+const buyuk = m => m.trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR');
+function niyetYazisi(n) {
+  const m = buyuk(n);
+  return m.includes('KURBAN') ? m : m + (/(İÇİN|NİYETİNE|NİYETİYLE)$/.test(m) ? ' KURBAN' : ' KURBANI');
+}
 function belgeCiz(k) {
   const c = document.createElement('canvas'), o = 2.5;
   c.width = 842 * o; c.height = 595 * o;
-  const g = c.getContext('2d'), aile = 'Georgia, "Noto Serif", "Times New Roman", serif';
-  g.scale(o, o); g.fillStyle = '#fff'; g.fillRect(0, 0, 842, 595); g.textAlign = 'center';
-  g.strokeStyle = '#9e3d29'; g.lineWidth = 2.4; g.strokeRect(28, 28, 786, 539); g.lineWidth = .7; g.strokeRect(36, 36, 770, 523);
-  const yaz = (m, y, boy, renk = '#1f2121', kalin = '', x = 421) => { g.font = `${kalin} ${boy}px ${aile}`; g.fillStyle = renk; g.fillText(m, x, y); };
-  const sigdir = (m, boy, kalin, en) => {
-    for (;; boy--) {
-      g.font = `${kalin} ${boy}px ${aile}`;
-      const s = ['']; 
-      for (const w of m.split(' ')) { const d = (s[s.length - 1] + ' ' + w).trim(); if (s[s.length - 1] && g.measureText(d).width > en) s.push(w); else s[s.length - 1] = d; }
-      if (boy <= 8 || (s.length <= 2 && s.every(x => g.measureText(x).width <= en))) return [s, boy];
+  const g = c.getContext('2d');
+  g.scale(o, o); g.fillStyle = '#fff'; g.fillRect(0, 0, 842, 595); g.fillStyle = '#000'; g.textAlign = 'center';
+  // Sığan en büyük boyu bulur: önce tek satır (tekAlt boyuna kadar), sonra en çok iki satır
+  const sigdir = (m, kalin, aile, ust, tekAlt, en) => {
+    const olc = x => g.measureText(x).width, kur = b => { g.font = `${kalin} ${b}px ${aile}`; };
+    for (let b = ust; b >= tekAlt; b--) { kur(b); if (olc(m) <= en) return [[m], b]; }
+    for (let b = ust; ; b--) {
+      kur(b);
+      const s = [''];
+      for (const w of m.split(' ')) { const d = (s[s.length - 1] + ' ' + w).trim(); if (s[s.length - 1] && olc(d) > en) s.push(w); else s[s.length - 1] = d; }
+      if (b <= 10 || (s.length <= 2 && s.every(x => olc(x) <= en))) return [s, b];
     }
   };
-  yaz('KURBAN KESİM BELGESİ', 116, 30, '#9e3d29', 'bold');
-  g.beginPath(); g.moveTo(331, 138); g.lineTo(511, 138); g.stroke();
-  let [s, boy] = sigdir(k.ad, 40, 'bold', 690), y = 233 - (s.length - 1) * boy * .6;
-  for (const x of s) { yaz(x, y, boy, '#1f2121', 'bold'); y += boy * 1.2; }
-  yaz(k.kesildi ? 'adına kurban kesilmiştir.' : 'adına kurban kesilecektir.', y - boy * 1.2 + 40, 18);
-  yaz('Niyet', 343, 12, '#5d6360');
-  [s, boy] = sigdir(k.niyet, 20, '', 640); y = 369;
-  for (const x of s) { yaz(x, y, boy); y += boy * 1.3; }
-  yaz('Allah kabul etsin.', 447, 17, '#9e3d29');
-  const [yil, ay, gun] = k.saat.slice(0, 10).split('-').map(Number);
-  yaz('Kesim tarihi', 505, 11, '#5d6360', '', 230);
-  yaz(k.saat ? `${gun} ${AYLAR[ay - 1]} ${yil}, ${k.saat.slice(11)}` : k.kesildi ? 'Belirtilmedi' : 'Henüz kesilmedi', 525, 14, '#1f2121', '', 230);
-  yaz('Kayıt no', 505, 11, '#5d6360', '', 612); yaz(String(k.no), 525, 14, '#1f2121', '', 612);
+  const [ad, ab] = sigdir(buyuk(k.ad), 800, ISIM_YAZI, 78, 52, 740);
+  let y = 171 - (ad.length - 1) * ab * .5;
+  for (const x of ad) { g.fillText(x, 421, y); y += ab * 1.1; }
+  y += 85 - ab * 1.1 - (ad.length - 1) * 8;
+  const [ni, nb] = sigdir(niyetYazisi(k.niyet), 400, NIYET_YAZI, 42, 42, 640);
+  for (const x of ni) { g.fillText(x, 421, y); y += nb * 1.22; }
+  g.font = `400 34px ${NIYET_YAZI}`; g.fillText('TEŞEKKÜR EDERİZ', 421, 475);
   return c;
 }
 async function pdfYap(k) {
+  // Yazı tipleri inmeden çizilirse belge başka yazıyla çıkar; internet yavaşsa en çok 4 sn beklenir
+  await Promise.race([Promise.allSettled([['800 78px "Open Sans"', k.ad], ['400 42px Tinos', k.niyet]].map(([f, m]) => document.fonts.load(f, buyuk(m) + 'AĞİŞ'))), new Promise(r => setTimeout(r, 4000))]);
   const c = belgeCiz(k), jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .93))).arrayBuffer());
   const parca = [], yer = []; let boy = 0;
   const ekle = p => { const b = typeof p === 'string' ? new TextEncoder().encode(p) : p; parca.push(b); boy += b.length; };
