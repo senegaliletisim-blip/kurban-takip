@@ -28,23 +28,31 @@ svg{display:block}
 .sil{color:#a3231b}
 .sahne{position:absolute;inset:0;width:100%;height:100%}
 .ust{position:relative;overflow:hidden;background:var(--gece);color:#fff}
-.ic{position:relative;max-width:1040px;margin:auto;padding:14px 18px 128px}
+.ic{position:relative;max-width:1040px;margin:auto;padding:16px 18px 138px}
 .kim{display:flex;align-items:center;gap:4px}
 .kim div{margin-right:auto;min-width:0;line-height:1.2}
 .kim small{display:block;color:#bccbd6;font-size:14px}
 .kim span{font-weight:600;font-size:19px;overflow-wrap:anywhere}
 .kim button,.kim a{color:#fff;min-height:44px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:500;font-size:16px;padding:0 12px;border-radius:12px;background:#ffffff1f;margin-left:4px}
-.durum{display:flex;align-items:center;gap:20px;margin-top:20px}
-.halka{position:relative;width:136px;height:136px;flex:none;display:grid;place-content:center;text-align:center;border-radius:50%;background:#0c1c2b99}
+.durum{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:24px}
+.halka+div{flex:1;min-width:0}
+.gun{flex:1 0 100%;padding:14px 18px 16px;border-radius:20px;background:#0c1c2bb8;border:1px solid #ffffff26}
+.gun h2{margin:0 0 10px;font-size:18px;color:var(--altin)}
+.gun h2 span{font-weight:400;color:#dbe4ea}
+.gun dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.gun div+div{border-left:1px solid #ffffff2b;padding-left:16px}
+.gun dt{font-size:15px;color:#d3dde4}
+.gun dd{margin:2px 0 0;font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.halka{position:relative;width:148px;height:148px;flex:none;display:grid;place-content:center;text-align:center;border-radius:50%;background:#0c1c2b99}
 .halka svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .halka circle{fill:none;stroke-width:9;stroke:#ffffff26}
 .halka circle+circle{stroke:var(--altin);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.3,1)}
-.halka b{font-size:50px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.halka b{font-size:58px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .halka small{font-size:15px;color:#e3eaef}
-.durum p{margin:0 0 12px;font-size:22px;line-height:1.2;font-weight:600;text-wrap:balance}
+.durum p{margin:0 0 14px;font-size:25px;line-height:1.2;font-weight:600;text-wrap:balance}
 .sayi{display:flex;gap:22px;margin:0}
 .sayi dt{font-size:14px;color:#c9d5dd}
-.sayi dd{margin:0;font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.sayi dd{margin:0;font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
 nav{position:sticky;top:0;z-index:2;margin-top:-34px;padding:8px 14px}
 nav>div{max-width:560px;margin:auto;display:flex;gap:4px;padding:6px;border-radius:20px;background:#fff;box-shadow:0 2px 4px #12273b1f,0 12px 30px #12273b2e}
 nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;min-height:50px;padding:0 6px;color:var(--soluk);background:none}
@@ -105,16 +113,17 @@ dialog .hata{margin:0;font-size:17px}
 .giris h1+p{margin:-8px 0 0;color:var(--soluk)}
 .giris input{font-size:25px;letter-spacing:.14em;text-align:center;text-transform:uppercase;min-height:62px}
 @media(min-width:900px){
-.ic{padding-top:22px;padding-bottom:150px}
-.halka{width:168px;height:168px}.halka b{font-size:64px}
-.durum p{font-size:30px}.sayi dd{font-size:32px}.durum{gap:30px}
+.ic{padding-top:24px;padding-bottom:170px}
+.durum{flex-wrap:nowrap;margin-top:34px}.gun{flex:0 0 420px;padding:20px 24px 22px}.gun h2{font-size:20px;margin-bottom:14px}.gun dd{font-size:42px}
+.halka{width:190px;height:190px}.halka b{font-size:76px}
+.durum p{font-size:32px}.sayi dd{font-size:36px}.durum{gap:30px}
 main{padding-top:28px}
 .iki{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
 .iki h2{margin-top:0;font-size:28px;line-height:1.1;margin-bottom:14px}
 .arac{grid-template-columns:1fr 1fr}
 }
 @media(max-width:480px){li{gap:11px;padding:10px}.bilgi b{font-size:18px}.kes{min-width:92px;font-size:17px}.pdf{min-width:60px}}
-@media(max-width:380px){.halka{width:112px;height:112px}.halka b{font-size:42px}.durum{gap:14px}.durum p{font-size:19px}.sayi{gap:14px}.kim a,.kim button{padding:0 9px}nav .ik{display:none}}
+@media(max-width:380px){.halka{width:112px;height:112px}.halka b{font-size:42px}.durum{gap:14px}.durum p{font-size:19px}.sayi{gap:14px}.gun{padding:12px 13px}.gun div+div{padding-left:10px}.gun dd{font-size:27px}.kim a,.kim button{padding:0 9px}nav .ik{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -125,6 +134,7 @@ main{padding-top:28px}
   <div class="durum">
     <div class="halka"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" pathLength="100"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><b></b><small>kaldı</small></div>
     <div><p></p><dl class="sayi"><div><dt>Toplam</dt><dd id="toplam"></dd></div><div><dt>Kesilen</dt><dd id="kesilen"></dd></div></dl></div>
+    <section class="gun" aria-label="Bugünün verileri"><h2>Bugün <span id="tarih"></span></h2><dl><div><dt>Eklenen</dt><dd id="gunEk"></dd></div><div><dt>Kesilen</dt><dd id="gunKes"></dd></div><div><dt>Son kesim</dt><dd id="gunSon"></dd></div></dl></section>
   </div>
 </div></header>
 <nav hidden><div></div></nav>
@@ -148,9 +158,10 @@ const sahne = a => `<svg class="sahne" viewBox="0 0 1200 520" preserveAspectRati
   <path d="M0 418c130-46 250-30 390-10s240-30 390-22 270-34 420 4v130H0z" fill="#8a5d5c"/>
   <path d="M0 452c170-44 330-34 520-10s420-46 680-8v86H0z" fill="#3d4a4c"/>
   <path d="M0 482c220-32 420-14 620-6s400-26 580-10v54H0z" fill="#1d3436"/>
-  ${a === 'k' ? koyun(548, 460, .68) + koyun(610, 470, .45, -1) + koyun(502, 474, .4) : koyun(452, 452, .95) + koyun(538, 462, .62, -1) + koyun(380, 466, .55)}</svg>`;
+  ${a === 'k' ? koyun(548, 460, .68) + koyun(610, 470, .45, -1) + koyun(502, 474, .4) : koyun(500, 452, .95) + koyun(586, 462, .62, -1) + koyun(428, 466, .55)}</svg>`;
 const niyetRenk = n => { const i = ben.niyetler.indexOf(n); return 'n' + (i < 0 ? 5 : i % 5); };
 const niyetEtiket = n => `<span class="niyet ${niyetRenk(n)}">${kacis(n)}</span>`;
+const DILIM = 'Africa/Dakar';  // e-tablonun saat dilimiyle aynı olmalı
 const kucuk = s => s.toLocaleLowerCase('tr');
 const depo = {  // bazı telefonlar çerçeve içinde depolamayı kapatır; o zaman kod her açılışta sorulur
   oku() { try { return localStorage.getItem('kurbanKod') || ''; } catch { return ''; } },
@@ -293,6 +304,12 @@ function ciz() {
   $('.durum b').textContent = t - n;
   $('.durum p').textContent = !t ? 'Henüz kayıt yok' : t === n ? 'Hepsi kesildi, Allah kabul etsin' : n ? 'Kesim devam ediyor' : 'Kesim bekleniyor';
   $('#toplam').textContent = t; $('#kesilen').textContent = n;
+  const simdi = new Date(), bugun = simdi.toLocaleDateString('sv-SE', { timeZone: DILIM });
+  const kesilenler = liste.filter(k => k.kesildi && k.saat.startsWith(bugun));
+  $('#tarih').textContent = simdi.toLocaleDateString('tr-TR', { timeZone: DILIM, day: 'numeric', month: 'long', weekday: 'long' });
+  $('#gunEk').textContent = liste.filter(k => (k.eklendi || '').startsWith(bugun)).length;
+  $('#gunKes').textContent = kesilenler.length;
+  $('#gunSon').textContent = kesilenler.map(k => k.saat.slice(11)).sort().pop() || 'Yok';
   const h = $('.halka circle+circle'); h.style.strokeDasharray = `${t ? n / t * 100 : 0} 100`; h.style.opacity = n ? 1 : 0;
   if (sayfa === 'Kayıt') {
     yaz(t ? '<ul>' + [...liste].reverse().map(k => {
