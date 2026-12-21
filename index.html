@@ -100,6 +100,10 @@ li.tamam{background:var(--yesil-acik)}
 dialog{border:0;border-radius:24px;padding:24px;width:min(420px,calc(100vw - 32px));color:inherit;box-shadow:0 24px 70px #0006}
 dialog::backdrop{background:#0c1c2bb3}
 dialog p{margin:0 0 20px;font-size:19px;overflow-wrap:anywhere}
+#belge[open]{display:grid;gap:10px}
+#belge h2{margin:0}
+#belge p{margin:0 0 8px;font-size:17px}
+#belge button{min-height:54px}
 dialog .hata{margin:0;font-size:17px}
 .dugmeler{display:flex;gap:10px;justify-content:flex-end}
 .dugmeler button{min-height:50px}
@@ -137,6 +141,7 @@ main{padding-top:28px}
 <nav hidden><div></div></nav>
 <main></main>
 <dialog id="onay"><p></p><div class="dugmeler"><button data-d="0">Vazgeç</button><button class="ana" data-d="1"></button></div></dialog>
+<dialog id="belge"><h2>PDF hazır</h2><p></p><button class="ana" data-b="indir">Telefona indir</button><button data-b="paylas"></button><button class="sade" data-b="kapat">Kapat</button></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
 <label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label><p class="hata" role="alert"></p>
 <div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">Kaydet</button></div></form></dialog>
@@ -364,6 +369,21 @@ function niyetYazisi(n) {
   const m = buyuk(n);
   return m.includes('KURBAN') ? m : m + (/(İÇİN|NİYETİNE|NİYETİYLE)$/.test(m) ? ' KURBAN' : ' KURBANI');
 }
+// İsimle niyet arasındaki süs: ortada sekiz köşeli yıldız, yanlarda kıvrım ve uca doğru incelen çizgi
+function susCiz(g, x, y) {
+  g.save(); g.translate(x, y); g.lineCap = 'round';
+  const kare = (r, a, dolu) => { g.save(); g.rotate(a); g.beginPath(); g.rect(-r, -r, r * 2, r * 2); g.fillStyle = dolu; g.fill(); g.restore(); };
+  kare(10, 0, '#000'); kare(10, Math.PI / 4, '#000'); kare(5.6, 0, '#fff'); kare(5.6, Math.PI / 4, '#fff'); kare(3, Math.PI / 4, '#000');
+  for (const s of [1, -1]) {
+    g.save(); g.scale(s, 1); g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 1.8;
+    for (const u of [1, -1]) { g.beginPath(); g.moveTo(21, 0); g.bezierCurveTo(30, 13 * u, 50, 13 * u, 52, 4.5 * u); g.bezierCurveTo(52.5, -.5 * u, 44, -.5 * u, 44.5, 4.5 * u); g.stroke(); }
+    g.beginPath(); g.moveTo(58, 0); g.lineTo(65, -5); g.lineTo(72, 0); g.lineTo(65, 5); g.fill();
+    g.beginPath(); g.moveTo(79, -1.5); g.lineTo(215, -.3); g.lineTo(215, .3); g.lineTo(79, 1.5); g.fill();
+    g.beginPath(); g.arc(221, 0, 2, 0, 7); g.fill();
+    g.restore();
+  }
+  g.restore();
+}
 function belgeCiz(k) {
   const c = document.createElement('canvas'), o = 2.5;
   c.width = 842 * o; c.height = 595 * o;
@@ -380,13 +400,17 @@ function belgeCiz(k) {
       if (b <= 10 || (s.length <= 2 && s.every(x => olc(x) <= en))) return [s, b];
     }
   };
-  const [ad, ab] = sigdir(buyuk(k.ad), 800, ISIM_YAZI, 78, 52, 740);
-  let y = 171 - (ad.length - 1) * ab * .5;
-  for (const x of ad) { g.fillText(x, 421, y); y += ab * 1.1; }
-  y += 85 - ab * 1.1 - (ad.length - 1) * 8;
-  const [ni, nb] = sigdir(niyetYazisi(k.niyet), 400, NIYET_YAZI, 42, 42, 640);
-  for (const x of ni) { g.fillText(x, 421, y); y += nb * 1.22; }
-  g.font = `400 34px ${NIYET_YAZI}`; g.fillText('TEŞEKKÜR EDERİZ', 421, 475);
+  const [ad, ab] = sigdir(buyuk(k.ad), 800, ISIM_YAZI, 78, 52, 740), [ni, nb] = sigdir(niyetYazisi(k.niyet), 400, NIYET_YAZI, 42, 42, 640);
+  // Hepsi tek blok sayılır ve sayfanın tam ortasına konur (büyük harf yüksekliği: isim .72, niyet .66)
+  const as = ab * 1.1, ns = nb * 1.22, ah = ab * .72 + (ad.length - 1) * as, nh = nb * .66 + (ni.length - 1) * ns;
+  const A = 52, B = 46, C = 74, T = 34;
+  let y = (595 - (ah + A + B + nh + C + T * .66)) / 2 + ab * .72;
+  g.font = `800 ${ab}px ${ISIM_YAZI}`; ad.forEach((x, i) => g.fillText(x, 421, y + i * as));
+  y += (ad.length - 1) * as + A; susCiz(g, 421, y);
+  y += B + nb * .66;
+  g.font = `400 ${nb}px ${NIYET_YAZI}`; ni.forEach((x, i) => g.fillText(x, 421, y + i * ns));
+  y += (ni.length - 1) * ns + C + T * .66;
+  g.font = `400 ${T}px ${NIYET_YAZI}`; g.fillText('TEŞEKKÜR EDERİZ', 421, y);
   return c;
 }
 async function pdfYap(k) {
@@ -407,11 +431,35 @@ async function pdfYap(k) {
   ekle('xref\n0 6\n0000000000 65535 f \n' + yer.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') + `trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(parca, { type: 'application/pdf' });
 }
-async function pdfIndir(k) {
-  const a = document.createElement('a'), u = URL.createObjectURL(await pdfYap(k));
-  a.href = u; a.download = `Kurban Belgesi - ${k.ad.replace(/[\\/:*?"<>|]/g, '-')}.pdf`;
+function kaydet(blob, ad) {
+  const a = document.createElement('a'), u = URL.createObjectURL(blob);
+  a.href = u; a.download = ad;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+// Telefonda PDF doğrudan verilirse yalnızca açılıyor. Belge önce hazırlanır, sonra kaydet/paylaş sorulur:
+// paylaşma menüsü ancak yeni bir dokunuşla açılabilir.
+async function pdfIndir(k) {
+  const blob = await pdfYap(k), ad = `Kurban Belgesi - ${k.ad.replace(/[\\/:*?"<>|]/g, '-')}.pdf`;
+  if (!matchMedia('(pointer: coarse)').matches) return kaydet(blob, ad);
+  const d = $('#belge'), dosya = new File([blob], ad, { type: 'application/pdf' });
+  const paylasilir = !!navigator.canShare?.({ files: [dosya] });
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const indir = $('[data-b=indir]', d), paylas = $('[data-b=paylas]', d);
+  indir.hidden = iphone && paylasilir; paylas.hidden = !paylasilir;
+  paylas.className = indir.hidden ? 'ana' : ''; paylas.textContent = indir.hidden ? 'Kaydet veya gönder' : 'WhatsApp ile veya başka yerden gönder';
+  $('p', d).textContent = indir.hidden ? 'Telefona kaydetmek için açılan menüden “Dosyalar’a Kaydet”i seçin. WhatsApp’tan da gönderebilirsiniz.'
+    : paylasilir ? 'Belge telefonun İndirilenler klasörüne kaydedilir.' : 'İnmezse bu sayfayı Chrome veya Safari’de açıp tekrar deneyin.';
+  d.onclick = async e => {
+    const b = e.target.dataset.b;
+    if (b === 'kapat') d.close();
+    // Türü PDF denmezse telefon belgeyi açmak yerine indirir
+    if (b === 'indir') { kaydet(new Blob([blob], { type: 'application/octet-stream' }), ad); d.close(); }
+    if (b === 'paylas') try { await navigator.share({ files: [dosya] }); d.close(); } catch (x) {
+      if (x.name !== 'AbortError') { indir.hidden = false; $('p', d).textContent = 'Paylaşma menüsü açılamadı. “Telefona indir”i deneyin.'; }
+    }
+  };
+  if (!d.open) d.showModal();
 }
 
 $('.ust').insertAdjacentHTML('afterbegin', sahne('u'));
