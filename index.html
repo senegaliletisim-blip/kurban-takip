@@ -39,20 +39,17 @@ svg{display:block}
 .gun{flex:1 0 100%;padding:14px 18px 16px;border-radius:20px;background:#0c1c2bb8;border:1px solid #ffffff26}
 .gun h2{margin:0 0 10px;font-size:18px;color:var(--altin)}
 .gun h2 span{font-weight:400;color:#dbe4ea}
-.gun dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.gun dl{display:grid;grid-template-columns:1.35fr .85fr 1fr;margin:0}
 .gun div+div{border-left:1px solid #ffffff2b;padding-left:16px}
-.gun dt{font-size:15px;color:#d3dde4}
+.gun dt{font-size:15px;white-space:nowrap;color:#d3dde4}
 .gun dd{margin:2px 0 0;font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .halka{position:relative;width:148px;height:148px;flex:none;display:grid;place-content:center;text-align:center;border-radius:50%;background:#0c1c2b99}
 .halka svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .halka circle{fill:none;stroke-width:9;stroke:#ffffff26}
 .halka circle+circle{stroke:var(--altin);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.3,1)}
-.halka b{font-size:58px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.halka b{font-size:46px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .halka small{font-size:15px;color:#e3eaef}
-.durum p{margin:0 0 14px;font-size:25px;line-height:1.2;font-weight:600;text-wrap:balance}
-.sayi{display:flex;gap:22px;margin:0}
-.sayi dt{font-size:14px;color:#c9d5dd}
-.sayi dd{margin:0;font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.durum p{margin:0;font-size:28px;line-height:1.2;font-weight:600;text-wrap:balance}
 nav{position:sticky;top:0;z-index:2;margin-top:-34px;padding:8px 14px}
 nav>div{max-width:560px;margin:auto;display:flex;gap:4px;padding:6px;border-radius:20px;background:#fff;box-shadow:0 2px 4px #12273b1f,0 12px 30px #12273b2e}
 nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;min-height:50px;padding:0 6px;color:var(--soluk);background:none}
@@ -115,15 +112,15 @@ dialog .hata{margin:0;font-size:17px}
 @media(min-width:900px){
 .ic{padding-top:24px;padding-bottom:170px}
 .durum{flex-wrap:nowrap;margin-top:34px}.gun{flex:0 0 420px;padding:20px 24px 22px}.gun h2{font-size:20px;margin-bottom:14px}.gun dd{font-size:42px}
-.halka{width:190px;height:190px}.halka b{font-size:76px}
-.durum p{font-size:32px}.sayi dd{font-size:36px}.durum{gap:30px}
+.halka{width:190px;height:190px}.halka b{font-size:58px}
+.durum p{font-size:36px}.durum{gap:30px}
 main{padding-top:28px}
 .iki{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
 .iki h2{margin-top:0;font-size:28px;line-height:1.1;margin-bottom:14px}
 .arac{grid-template-columns:1fr 1fr}
 }
 @media(max-width:480px){li{gap:11px;padding:10px}.bilgi b{font-size:18px}.kes{min-width:92px;font-size:17px}.pdf{min-width:60px}}
-@media(max-width:380px){.halka{width:112px;height:112px}.halka b{font-size:42px}.durum{gap:14px}.durum p{font-size:19px}.sayi{gap:14px}.gun{padding:12px 13px}.gun div+div{padding-left:10px}.gun dd{font-size:27px}.kim a,.kim button{padding:0 9px}nav .ik{display:none}}
+@media(max-width:380px){.halka{width:112px;height:112px}.halka b{font-size:36px}.durum{gap:14px}.durum p{font-size:23px}.gun{padding:12px 13px}.gun div+div{padding-left:10px}.gun dd{font-size:27px}.kim a,.kim button{padding:0 9px}nav .ik{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -132,9 +129,9 @@ main{padding-top:28px}
 <header class="ust" hidden><div class="ic">
   <div class="kim"><div><small>Hoş geldiniz</small><span></span></div><a target="_blank" rel="noopener" hidden>E-tablo</a><button class="sade" id="cikis">Çıkış</button></div>
   <div class="durum">
-    <div class="halka"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" pathLength="100"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><b></b><small>kaldı</small></div>
-    <div><p></p><dl class="sayi"><div><dt>Toplam</dt><dd id="toplam"></dd></div><div><dt>Kesilen</dt><dd id="kesilen"></dd></div></dl></div>
-    <section class="gun" aria-label="Bugünün verileri"><h2>Bugün <span id="tarih"></span></h2><dl><div><dt>Eklenen</dt><dd id="gunEk"></dd></div><div><dt>Kesilen</dt><dd id="gunKes"></dd></div><div><dt>Son kesim</dt><dd id="gunSon"></dd></div></dl></section>
+    <div class="halka"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" pathLength="100"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><b></b><small>kesildi</small></div>
+    <div><p></p></div>
+    <section class="gun" aria-label="Bugünün verileri"><h2>Bugün <span id="tarih"></span></h2><dl><div><dt>Kesim bekleyen</dt><dd id="gunBek"></dd></div><div><dt>Kesilen</dt><dd id="gunKes"></dd></div><div><dt>Son kesim</dt><dd id="gunSon"></dd></div></dl></section>
   </div>
 </div></header>
 <nav hidden><div></div></nav>
@@ -300,17 +297,17 @@ function yaz(html) {
   if (iz) [...l.querySelectorAll('button')].find(b => b.className === iz[0] && b.dataset.no === iz[1] && b.dataset.is === iz[2])?.focus();
 }
 function ciz() {
-  const n = liste.filter(k => k.kesildi).length, t = liste.length;
-  $('.durum b').textContent = t - n;
-  $('.durum p').textContent = !t ? 'Henüz kayıt yok' : t === n ? 'Hepsi kesildi, Allah kabul etsin' : n ? 'Kesim devam ediyor' : 'Kesim bekleniyor';
-  $('#toplam').textContent = t; $('#kesilen').textContent = n;
-  const simdi = new Date(), bugun = simdi.toLocaleDateString('sv-SE', { timeZone: DILIM });
-  const kesilenler = liste.filter(k => k.kesildi && k.saat.startsWith(bugun));
+  const t = liste.length, simdi = new Date(), bugun = simdi.toLocaleDateString('sv-SE', { timeZone: DILIM });
+  const bekleyen = liste.filter(k => !k.kesildi).length;
+  const kesilenler = liste.filter(k => k.kesildi && k.saat.startsWith(bugun)), n = kesilenler.length;
+  const oran = n ? Math.floor(n / (n + bekleyen) * 100) : 0;
+  $('.halka b').textContent = '%' + oran;
+  $('.durum p').textContent = bekleyen ? (n ? 'Kesim devam ediyor' : 'Kesim bekleniyor') : n ? 'Bugünkü kesimler tamam, Allah kabul etsin' : 'Bekleyen kesim yok';
+  const h = $('.halka circle+circle'); h.style.strokeDasharray = `${oran} 100`; h.style.opacity = n ? 1 : 0;
   $('#tarih').textContent = simdi.toLocaleDateString('tr-TR', { timeZone: DILIM, day: 'numeric', month: 'long', weekday: 'long' });
-  $('#gunEk').textContent = liste.filter(k => (k.eklendi || '').startsWith(bugun)).length;
-  $('#gunKes').textContent = kesilenler.length;
+  $('#gunBek').textContent = bekleyen;
+  $('#gunKes').textContent = n;
   $('#gunSon').textContent = kesilenler.map(k => k.saat.slice(11)).sort().pop() || 'Yok';
-  const h = $('.halka circle+circle'); h.style.strokeDasharray = `${t ? n / t * 100 : 0} 100`; h.style.opacity = n ? 1 : 0;
   if (sayfa === 'Kayıt') {
     yaz(t ? '<ul>' + [...liste].reverse().map(k => {
       const benim = ben.gorev === 'Yönetici' || k.ekleyen === ben.ad;
