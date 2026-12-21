@@ -47,7 +47,7 @@ svg{display:block}
 .halka svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .halka circle{fill:none;stroke-width:9;stroke:#ffffff26}
 .halka circle+circle{stroke:var(--altin);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.3,1)}
-.halka b{font-size:46px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.halka b{font-size:60px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .halka small{font-size:15px;color:#e3eaef}
 .durum p{margin:0;font-size:28px;line-height:1.2;font-weight:600;text-wrap:balance}
 nav{position:sticky;top:0;z-index:2;margin-top:-34px;padding:8px 14px}
@@ -112,7 +112,7 @@ dialog .hata{margin:0;font-size:17px}
 @media(min-width:900px){
 .ic{padding-top:24px;padding-bottom:170px}
 .durum{flex-wrap:nowrap;margin-top:34px}.gun{flex:0 0 420px;padding:20px 24px 22px}.gun h2{font-size:20px;margin-bottom:14px}.gun dd{font-size:42px}
-.halka{width:190px;height:190px}.halka b{font-size:58px}
+.halka{width:190px;height:190px}.halka b{font-size:78px}
 .durum p{font-size:36px}.durum{gap:30px}
 main{padding-top:28px}
 .iki{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
@@ -120,7 +120,7 @@ main{padding-top:28px}
 .arac{grid-template-columns:1fr 1fr}
 }
 @media(max-width:480px){li{gap:11px;padding:10px}.bilgi b{font-size:18px}.kes{min-width:92px;font-size:17px}.pdf{min-width:60px}}
-@media(max-width:380px){.halka{width:112px;height:112px}.halka b{font-size:36px}.durum{gap:14px}.durum p{font-size:23px}.gun{padding:12px 13px}.gun div+div{padding-left:10px}.gun dd{font-size:27px}.kim a,.kim button{padding:0 9px}nav .ik{display:none}}
+@media(max-width:380px){.halka{width:112px;height:112px}.halka b{font-size:46px}.durum{gap:14px}.durum p{font-size:23px}.gun{padding:12px 13px}.gun div+div{padding-left:10px}.gun dd{font-size:27px}.kim a,.kim button{padding:0 9px}nav .ik{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -301,7 +301,7 @@ function ciz() {
   const bekleyen = liste.filter(k => !k.kesildi).length;
   const kesilenler = liste.filter(k => k.kesildi && k.saat.startsWith(bugun)), n = kesilenler.length;
   const oran = n ? Math.floor(n / (n + bekleyen) * 100) : 0;
-  $('.halka b').textContent = '%' + oran;
+  $('.halka b').textContent = n;
   $('.durum p').textContent = bekleyen ? (n ? 'Kesim devam ediyor' : 'Kesim bekleniyor') : n ? 'Bugünkü kesimler tamam, Allah kabul etsin' : 'Bekleyen kesim yok';
   const h = $('.halka circle+circle'); h.style.strokeDasharray = `${oran} 100`; h.style.opacity = n ? 1 : 0;
   $('#tarih').textContent = simdi.toLocaleDateString('tr-TR', { timeZone: DILIM, day: 'numeric', month: 'long', weekday: 'long' });
