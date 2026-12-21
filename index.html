@@ -298,14 +298,14 @@ function yaz(html) {
 }
 function ciz() {
   const t = liste.length, simdi = new Date(), bugun = simdi.toLocaleDateString('sv-SE', { timeZone: DILIM });
-  const bekleyen = liste.filter(k => !k.kesildi).length;
+  const kalan = liste.filter(k => !k.kesildi).length;
   const kesilenler = liste.filter(k => k.kesildi && k.saat.startsWith(bugun)), n = kesilenler.length;
-  const oran = n ? Math.floor(n / (n + bekleyen) * 100) : 0;
+  const oran = n ? Math.floor(n / (n + kalan) * 100) : 0;
   $('.halka b').textContent = n;
-  $('.durum p').textContent = bekleyen ? (n ? 'Kesim devam ediyor' : 'Kesim bekleniyor') : n ? 'Bugünkü kesimler tamam, Allah kabul etsin' : 'Bekleyen kesim yok';
+  $('.durum p').textContent = kalan ? (n ? 'Kesim devam ediyor' : 'Kesim bekleniyor') : n ? 'Bugünkü kesimler tamam, Allah kabul etsin' : 'Bekleyen kesim yok';
   const h = $('.halka circle+circle'); h.style.strokeDasharray = `${oran} 100`; h.style.opacity = n ? 1 : 0;
   $('#tarih').textContent = simdi.toLocaleDateString('tr-TR', { timeZone: DILIM, day: 'numeric', month: 'long', weekday: 'long' });
-  $('#gunBek').textContent = bekleyen;
+  $('#gunBek').textContent = kalan;
   $('#gunKes').textContent = n;
   $('#gunSon').textContent = kesilenler.map(k => k.saat.slice(11)).sort().pop() || 'Yok';
   if (sayfa === 'Kayıt') {
