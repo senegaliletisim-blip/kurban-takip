@@ -100,6 +100,12 @@ li.tamam{background:var(--yesil-acik)}
 dialog{border:0;border-radius:24px;padding:24px;width:min(420px,calc(100vw - 32px));color:inherit;box-shadow:0 24px 70px #0006}
 dialog::backdrop{background:#0c1c2bb3}
 dialog p{margin:0 0 20px;font-size:19px;overflow-wrap:anywhere}
+#onizle{width:min(780px,calc(100vw - 24px));padding:16px;background:#e9e1d6}
+.kagit{background:#fff;border-radius:6px;box-shadow:0 2px 14px #0003;margin-bottom:16px;overflow:hidden}
+.kagit svg{width:100%;height:auto}
+.goz{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 9px;margin-top:8px;border-radius:12px;font-size:16px;font-weight:500;background:#fff}
+.goz .ik{width:20px;height:20px}
+.goz+small{margin-top:7px}
 #belge[open]{display:grid;gap:10px}
 #belge h2{margin:0}
 #belge p{margin:0 0 8px;font-size:17px}
@@ -141,6 +147,7 @@ main{padding-top:28px}
 <nav hidden><div></div></nav>
 <main></main>
 <dialog id="onay"><p></p><div class="dugmeler"><button data-d="0">Vazgeç</button><button class="ana" data-d="1"></button></div></dialog>
+<dialog id="onizle" aria-label="Belge önizlemesi"><div class="kagit"></div><div class="dugmeler"><button data-o="kapat">Kapat</button><button class="ana" data-o="indir">PDF indir</button></div></dialog>
 <dialog id="belge"><h2>PDF hazır</h2><p></p><button class="ana" data-b="indir">Telefona indir</button><button data-b="paylas"></button><button class="sade" data-b="kapat">Kapat</button></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
 <label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label><p class="hata" role="alert"></p>
@@ -149,7 +156,7 @@ main{padding-top:28px}
 const $ = (s, k = document) => k.querySelector(s), ana = $('main');
 const kacis = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ikon = d => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
+const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
 // Bayram sabahı manzarası; "a" aynı sayfadaki iki çizimin renk tanımlarını ayırır
 const yildiz = [[60,40],[150,95],[245,30],[330,70],[455,36],[540,100],[660,28],[1010,50],[1090,120],[1170,38],[905,96],[760,72]];
 const koyun = (x, y, o, yon = 1) => `<g transform="translate(${x} ${y}) scale(${o * yon} ${o})"><path d="M-26 8v26M-14 10v25M14 10v25M25 8v26" stroke="#2b2320" stroke-width="6" stroke-linecap="round"/><path d="M-38 0c-8-12 2-24 13-22 4-11 19-13 26-5 9-7 23-3 25 7 12 0 17 14 9 22 2 12-13 18-22 12-8 8-22 7-28 0-11 5-24-2-23-14z" fill="#e9d6c0"/><path d="M-37 3c3 11 14 15 22 10 7 7 20 8 28 0 9 6 22 1 22-10 3-3 4-7 3-11-8 9-20 10-28 5-9 6-21 6-29 0-7 6-14 7-18 6z" fill="#c9a98d"/><path d="M34-26c8-6 20-2 24 7l5 10c2 5-3 9-8 8l-13-3c-9-2-13-16-8-22z" fill="#3a2d28"/><path d="M38-25c-12-8-20 6-11 12 7 4 13-3 8-8" fill="none" stroke="#f3b75f" stroke-width="5" stroke-linecap="round"/></g>`;
@@ -162,6 +169,7 @@ const sahne = a => `<svg class="sahne" viewBox="0 0 1200 520" preserveAspectRati
   <path d="M0 482c220-32 420-14 620-6s400-26 580-10v54H0z" fill="#1d3436"/>
   ${a === 'k' ? koyun(548, 460, .68) + koyun(610, 470, .45, -1) + koyun(502, 474, .4) : koyun(500, 452, .95) + koyun(586, 462, .62, -1) + koyun(428, 466, .55)}</svg>`;
 const niyetRenk = n => { const i = ben.niyetler.indexOf(n); return 'n' + (i < 0 ? 5 : i % 5); };
+const gozDugme = k => `<button class="goz" data-is="onizle" data-no="${k.no}" aria-label="${kacis(k.ad)}: belgeyi önizle">${ikon(IKON.goz)}Önizle</button>`;
 const niyetEtiket = n => `<span class="niyet ${niyetRenk(n)}">${kacis(n)}</span>`;
 const DILIM = 'Africa/Dakar';  // e-tablonun saat dilimiyle aynı olmalı
 const kucuk = s => s.toLocaleLowerCase('tr');
@@ -252,8 +260,9 @@ function kayitEkrani() {
   $('#liste').onclick = async e => {
     const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
     if (!k) return;
+    if (b.dataset.is === 'onizle') return onizle(k, false);
     if (b.dataset.is === 'duzenle') return duzenle(k);
-    if (await sor(`${k.ad} kaydı silinsin mi? Bu işlem geri alınamaz.`, 'Kaydı sil')) {
+    if (b.dataset.is === 'sil' && await sor(`${k.ad} kaydı silinsin mi? Bu işlem geri alınamaz.`, 'Kaydı sil')) {
       try { al(await api('sil', { no: k.no })); } catch (x) { uyar(x); }
     }
   };
@@ -276,7 +285,9 @@ function kesimEkrani() {
   $('#liste').onclick = async e => {
     const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
     if (!k) return;
-    if (b.className === 'pdf') { try { await pdfIndir(k); } catch { uyar(Error('PDF hazırlanamadı. Tekrar deneyin.')); } return; }
+    if (b.dataset.is === 'onizle') return onizle(k, true);
+    if (b.className === 'pdf') return pdfVer(k);
+    if (b.className !== 'kes') return;
     const kesildi = !k.kesildi;
     if (!kesildi && !await sor(`${k.ad} için "kesildi" işareti kaldırılsın mı?`, 'İşareti kaldır')) return;
     bekleyen.add(k.no); surum++; ciz();
@@ -316,7 +327,7 @@ function ciz() {
   if (sayfa === 'Kayıt') {
     yaz(t ? '<ul>' + [...liste].reverse().map(k => {
       const benim = ben.gorev === 'Yönetici' || k.ekleyen === ben.ad;
-      return `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
+      return `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}<br>${gozDugme(k)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
         ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : benim ? `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>` : '<span class="etiket">Bekliyor</span>'}</li>`;
     }).join('') + '</ul>' : '<p class="bos kart">Henüz kayıt yok. İlk ismi yukarıdan ekleyin.</p>');
   } else if (sayfa === 'Kesim') {
@@ -326,7 +337,7 @@ function ciz() {
     const g = liste.filter(k => (suzgec === 'hepsi' || (suzgec === 'kesilen') === k.kesildi || (suzgec === 'bekleyen' && yeniKesilen.has(k.no))) && kucuk(k.ad).includes(ara));
     yaz(g.length ? '<ul>' + g.map(k => `<li class="${k.kesildi ? 'tamam' : ''} ${k.no === sonKesilen ? 'yeni' : ''}">
       <button class="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''} aria-pressed="${k.kesildi}" aria-label="${kacis(k.ad)}: kesildi">${bekleyen.has(k.no) ? 'Bekleyin' : k.kesildi ? `✓ Kesildi<small>${k.saat.slice(11)}</small>` : 'Kesildi'}</button>
-      <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}</div>
+      <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}<br>${gozDugme(k)}</div>
       <button class="pdf" data-no="${k.no}" aria-label="${kacis(k.ad)}: PDF indir">${ikon(IKON.pdf)}PDF<br>indir</button></li>`).join('') + '</ul>'
       : `<p class="bos kart">${!t ? 'Henüz kayıt yok. Eklenen isimler burada kendiliğinden görünür.' : ara ? 'Bu isimde kayıt bulunamadı.' : suzgec === 'bekleyen' ? 'Bekleyen kurban kalmadı.' : 'Henüz kesilen yok.'}</p>`);
   }
@@ -467,9 +478,29 @@ async function pdfYap(k) {
   nesne(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << ${resim ? '/XObject << /R 5 0 R >> ' : ''}>> >>`);
   nesne(4, `<< /Length ${cizim.length} >>\nstream\n${cizim}\nendstream`);
   if (resim) nesne(5, `<< /Type /XObject /Subtype /Image /Width ${resim.w} /Height ${resim.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${resim.jpg.length} >>\nstream\n`, resim.jpg, '\nendstream');
+  const bilgi = resim ? 6 : 5, baslik = [...dosyaAdi(k).slice(0, -4)].flatMap(c => c.split('')).map(c => c.charCodeAt(0).toString(16).padStart(4, '0')).join('');
+  nesne(bilgi, `<< /Title <feff${baslik}> >>`);
   const x = boy, n = yer.length;
-  ekle(`xref\n0 ${n}\n0000000000 65535 f \n` + yer.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') + `trailer << /Size ${n} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  ekle(`xref\n0 ${n}\n0000000000 65535 f \n` + yer.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') + `trailer << /Size ${n} /Root 1 0 R /Info ${bilgi} 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(parca, { type: 'application/pdf' });
+}
+// Dosya kurban sahibinin adıyla iner ve paylaşılır
+const dosyaAdi = k => (buyuk(k.ad).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/^\.+|\.+$/g, '') || 'KURBAN') + '.pdf';
+// Önizleme PDF ile aynı yerleşimi kullanır, PDF açamayan telefonda da görünür
+function onizle(k, indirilir) {
+  const { satir, sus } = yerlesim(k), d = $('#onizle');
+  const yazi = satir.map(({ m, y, b, t }) => {
+    const h = uydur(m, y);
+    if (h === null) return `<text x="421" y="${t}" text-anchor="middle" style="font:${kacis(CSS_YAZI[y].replace('100px', b + 'px'))}">${kacis(m)}</text>`;
+    let x = -en(m, y) * 500, s = '';
+    for (let i = 0; i < h.length; i++) { const [g, yol] = HARF[y].h[h[i]]; if (yol) s += `<path transform="translate(${x.toFixed(1)})" d="${yol}"/>`; x += g + (ARA[y][h.slice(i, i + 2)] || 0); }
+    return `<g transform="translate(421 ${t.toFixed(2)}) scale(${b / 1000})">${s}</g>`;
+  }).join('');
+  $('.kagit', d).innerHTML = `<svg viewBox="0 0 842 595" role="img" aria-label="${kacis(satir.map(x => x.m).join(' '))}">${yazi}<g transform="translate(421 ${sus.toFixed(2)})">${
+    SUS.map(([r, yol]) => `<path d="${yol}" ${r === 'cizgi' ? 'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"' : `fill="${r ? '#fff' : '#000'}"`}/>`).join('')}</g></svg>`;
+  $('[data-o=indir]', d).hidden = !indirilir;
+  d.onclick = e => { const o = e.target.dataset.o; if (o || e.target === d) d.close(); if (o === 'indir') pdfVer(k); };
+  d.showModal();
 }
 function kaydet(blob, ad) {
   const a = document.createElement('a'), u = URL.createObjectURL(blob);
@@ -479,8 +510,9 @@ function kaydet(blob, ad) {
 }
 // Telefonda PDF doğrudan verilirse yalnızca açılıyor. Belge önce hazırlanır, sonra kaydet/paylaş sorulur:
 // paylaşma menüsü ancak yeni bir dokunuşla açılabilir.
+const pdfVer = async k => { try { await pdfIndir(k); } catch { uyar(Error('PDF hazırlanamadı. Tekrar deneyin.')); } };
 async function pdfIndir(k) {
-  const blob = await pdfYap(k), ad = `Kurban Belgesi - ${k.ad.replace(/[\\/:*?"<>|]/g, '-')}.pdf`;
+  const blob = await pdfYap(k), ad = dosyaAdi(k);
   if (!matchMedia('(pointer: coarse)').matches) return kaydet(blob, ad);
   const d = $('#belge'), dosya = new File([blob], ad, { type: 'application/pdf' });
   const paylasilir = !!navigator.canShare?.({ files: [dosya] });
