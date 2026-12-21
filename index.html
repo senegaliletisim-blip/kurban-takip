@@ -397,7 +397,7 @@ function en(m, y) {  // 1 birim boyda genişlik
   let w = 0; for (let i = 0; i < s.length; i++) w += HARF[y].h[s[i]][0] + (ARA[y][s.slice(i, i + 2)] || 0);
   return w / 1000;
 }
-// Belgenin yerleşimi: { satir: [{ m, y: yazı, b: boy, t: taban çizgisi }], sus: çizginin yüksekliği }
+// Belgenin yerleşimi: { satir: [{ m, y: yazı, b: boy, t: taban çizgisi }], sus: [[süs, yüksekliği]] }
 function yerlesim(k) {
   // Sığan en büyük boy: önce tek satır (tekAlt boyuna kadar), sonra en çok iki satır
   const sigdir = (m, y, ust, tekAlt, gen) => {
@@ -418,13 +418,21 @@ function yerlesim(k) {
   t += B + nb * .66;
   ni.forEach((m, i) => satir.push({ m, y: 'N', b: nb, t: t + i * ns }));
   satir.push({ m: 'TEŞEKKÜR EDERİZ', y: 'N', b: T, t: t + (ni.length - 1) * ns + C + T * .66 });
-  return { satir, sus };
+  satir.push({ m: ALT_YAZI, y: 'N', b: ALT_BOY, t: 548 });
+  return { satir, sus: [[SUS, sus], [ALT_SUS, 548 - ALT_BOY * .33]] };
 }
 // Süs: ortada sekiz köşeli yıldız, yanlarda kıvrım ve uca doğru incelen çizgi. [renk, yol] ya da ['cizgi', yol]
 const SUS = [[0, 'M-10-10L10-10L10 10L-10 10Z'], [0, 'M0-14.1L14.1 0L0 14.1L-14.1 0Z'], [1, 'M-5.6-5.6L5.6-5.6L5.6 5.6L-5.6 5.6Z'], [1, 'M0-7.9L7.9 0L0 7.9L-7.9 0Z'], [0, 'M0-4.2L4.2 0L0 4.2L-4.2 0Z']];
 for (const s of [1, -1]) {
   for (const u of [1, -1]) SUS.push(['cizgi', `M${21 * s} 0C${30 * s} ${13 * u} ${50 * s} ${13 * u} ${52 * s} ${4.5 * u}C${52.5 * s} ${-.5 * u} ${44 * s} ${-.5 * u} ${44.5 * s} ${4.5 * u}`]);
   SUS.push([0, `M${58 * s} 0L${65 * s} -5L${72 * s} 0L${65 * s} 5Z`], [0, `M${79 * s} -1.5L${215 * s} -.3L${215 * s} .3L${79 * s} 1.5Z`], [0, `M${219 * s} 0L${221 * s} -2L${223 * s} 0L${221 * s} 2Z`]);
+}
+// Sayfanın altındaki küçük satır; yılı değiştirmek için ALT_YAZI yeterli
+const ALT_YAZI = 'KURBAN 2027', ALT_BOY = 21, ALT_SUS = [];
+for (const s of [1, -1]) {
+  const u = en(ALT_YAZI, 'N') * ALT_BOY / 2 + 17, X = v => ((u + v) * s).toFixed(1);
+  ALT_SUS.push([0, `M${X(-6)} 0L${X(0)} -6L${X(6)} 0L${X(0)} 6Z`], [1, `M${X(-2.6)} 0L${X(0)} -2.6L${X(2.6)} 0L${X(0)} 2.6Z`],
+    [0, `M${X(11)} -.8L${X(52)} -.2L${X(52)} .2L${X(11)} .8Z`], [0, `M${X(56)} 0L${X(58)} -2L${X(60)} 0L${X(58)} 2Z`]);
 }
 // Harf ve süs yolunu PDF çizim komutuna çevirir
 function pdfYol(d, x, y, o) {
@@ -452,7 +460,7 @@ function cizgiCizim(satir, sus) {
       x += (g + (ARA[y][h.slice(i, i + 2)] || 0)) * b / 1000;
     }
   }
-  for (const [r, yol] of SUS) s += (r === 1 ? '1 1 1 rg\n' : '0 0 0 rg\n') + pdfYol(yol, 421, 595 - sus, 1) + (r === 'cizgi' ? 'S\n' : 'f\n');
+  for (const [yollar, t] of sus) for (const [r, yol] of yollar) s += (r === 1 ? '1 1 1 rg\n' : '0 0 0 rg\n') + pdfYol(yol, 421, 595 - t, 1) + (r === 'cizgi' ? 'S\n' : 'f\n');
   return s;
 }
 // Yedek yol: gömülü harflerle yazılamayan isimler (ör. Arapça) resim olarak konur
@@ -462,8 +470,8 @@ async function resimCizim(satir, sus) {
   c.width = 842 * o; c.height = 595 * o;
   g.scale(o, o); g.fillStyle = '#fff'; g.fillRect(0, 0, 842, 595); g.textAlign = 'center'; g.fillStyle = '#000';
   for (const { m, y, b, t } of satir) { g.font = CSS_YAZI[y].replace('100px', b + 'px'); g.fillText(m, 421, t); }
-  g.translate(421, sus); g.lineWidth = 1.8; g.lineCap = 'round';
-  for (const [r, yol] of SUS) { g.fillStyle = r === 1 ? '#fff' : '#000'; g[r === 'cizgi' ? 'stroke' : 'fill'](new Path2D(yol)); }
+  g.translate(421, 0); g.lineWidth = 1.8; g.lineCap = 'round';
+  for (const [yollar, t] of sus) { g.save(); g.translate(0, t); for (const [r, yol] of yollar) { g.fillStyle = r === 1 ? '#fff' : '#000'; g[r === 'cizgi' ? 'stroke' : 'fill'](new Path2D(yol)); } g.restore(); }
   return { w: c.width, h: c.height, jpg: new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .93))).arrayBuffer()) };
 }
 async function pdfYap(k) {
@@ -496,8 +504,8 @@ function onizle(k, indirilir) {
     for (let i = 0; i < h.length; i++) { const [g, yol] = HARF[y].h[h[i]]; if (yol) s += `<path transform="translate(${x.toFixed(1)})" d="${yol}"/>`; x += g + (ARA[y][h.slice(i, i + 2)] || 0); }
     return `<g transform="translate(421 ${t.toFixed(2)}) scale(${b / 1000})">${s}</g>`;
   }).join('');
-  $('.kagit', d).innerHTML = `<svg viewBox="0 0 842 595" role="img" aria-label="${kacis(satir.map(x => x.m).join(' '))}">${yazi}<g transform="translate(421 ${sus.toFixed(2)})">${
-    SUS.map(([r, yol]) => `<path d="${yol}" ${r === 'cizgi' ? 'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"' : `fill="${r ? '#fff' : '#000'}"`}/>`).join('')}</g></svg>`;
+  $('.kagit', d).innerHTML = `<svg viewBox="0 0 842 595" role="img" aria-label="${kacis(satir.map(x => x.m).join(' '))}">${yazi}${sus.map(([yollar, t]) => `<g transform="translate(421 ${t.toFixed(2)})">${
+    yollar.map(([r, yol]) => `<path d="${yol}" ${r === 'cizgi' ? 'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"' : `fill="${r ? '#fff' : '#000'}"`}/>`).join('')}</g>`).join('')}</svg>`;
   $('[data-o=indir]', d).hidden = !indirilir;
   d.onclick = e => { const o = e.target.dataset.o; if (o || e.target === d) d.close(); if (o === 'indir') pdfVer(k); };
   d.showModal();
