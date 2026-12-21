@@ -68,6 +68,7 @@ input::placeholder{color:#7c7a76}
 .oneri button{min-height:44px;padding:0 15px;font-weight:500;border-radius:22px;border-color:transparent}
 .n0{background:#e1efe9;color:#14573e}.n1{background:#fdebc9;color:#734708}.n2{background:#fbe0d8;color:#8f2f1b}.n3{background:#dde8f3;color:#1f4a74}.n4{background:#ece2f1;color:#5e3a72}.n5{background:#e8e6e0;color:#4a4a44}
 .niyet{display:inline-block;margin-top:5px;padding:3px 11px;border-radius:14px;font-size:15px;font-weight:500}
+.fiyat{background:var(--gece);color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
 .hata{color:#a3231b;font-weight:600;margin:0}
 .hata:empty{display:none}
 #kopuk{position:sticky;top:0;z-index:5;background:#a3231b;color:#fff;text-align:center;padding:10px 16px;font-weight:600}
@@ -150,7 +151,8 @@ main{padding-top:28px}
 <dialog id="onizle" aria-label="Belge önizlemesi"><div class="kagit"></div><div class="dugmeler"><button data-o="kapat">Kapat</button><button class="ana" data-o="indir">PDF indir</button></div></dialog>
 <dialog id="belge"><h2>PDF hazır</h2><p></p><button class="ana" data-b="indir">Telefona indir</button><button data-b="paylas"></button><button class="sade" data-b="kapat">Kapat</button></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
-<label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label><p class="hata" role="alert"></p>
+<label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label>
+<label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label><p class="hata" role="alert"></p>
 <div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">Kaydet</button></div></form></dialog>
 <script>
 const $ = (s, k = document) => k.querySelector(s), ana = $('main');
@@ -246,12 +248,13 @@ function kayitEkrani() {
     <label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off" placeholder="Örn. Salih Karakaya"></label>
     <label>Niyet<input name="niyet" required maxlength="140" autocomplete="off" placeholder="Seçin ya da yazın"></label>
     <div class="oneri">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
+    <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Örn. 150 € (isteğe bağlı)"></label>
     <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form></div><div><h2>Kayıtlar</h2><div id="liste"></div></div></div>`;
   const f = $('form', ana);
   let istek = yeniIstek(), son = '';
   $('.oneri').onclick = e => { if (e.target.type === 'button') f.niyet.value = e.target.textContent; };
   form(f, async v => {
-    const icerik = v.ad + '\n' + v.niyet;
+    const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat;
     if (son && son !== icerik) istek = yeniIstek();
     son = icerik;
     al(await api('ekle', { ...v, istek }));
@@ -270,7 +273,7 @@ function kayitEkrani() {
 const yeniIstek = () => Date.now() + '-' + Math.random().toString(36).slice(2);
 function duzenle(k) {
   const d = $('#duzenle'), f = $('form', d);
-  f.ad.value = k.ad; f.niyet.value = k.niyet; $('.hata', f).textContent = '';
+  f.ad.value = k.ad; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; $('.hata', f).textContent = '';
   $('button[type=button]', f).onclick = () => d.close();
   form(f, async v => { al(await api('duzenle', { ...v, no: k.no })); d.close(); });
   d.showModal();
@@ -327,7 +330,7 @@ function ciz() {
   if (sayfa === 'Kayıt') {
     yaz(t ? '<ul>' + [...liste].reverse().map(k => {
       const benim = ben.gorev === 'Yönetici' || k.ekleyen === ben.ad;
-      return `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}<br>${gozDugme(k)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
+      return `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${k.fiyat ? ` <span class="niyet fiyat">${kacis(/^\d+$/.test(k.fiyat) ? Number(k.fiyat).toLocaleString('tr-TR') : k.fiyat)}</span>` : ''}<br>${gozDugme(k)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
         ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : benim ? `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>` : '<span class="etiket">Bekliyor</span>'}</li>`;
     }).join('') + '</ul>' : '<p class="bos kart">Henüz kayıt yok. İlk ismi yukarıdan ekleyin.</p>');
   } else if (sayfa === 'Kesim') {
