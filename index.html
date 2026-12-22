@@ -78,6 +78,7 @@ input::placeholder{color:#7c7a76}
 .suz button[aria-pressed=true]{background:var(--gece);color:#fff}
 #liste h2{display:flex;justify-content:space-between;gap:12px;font-size:18px;margin:24px 0 10px}
 #liste h2 span{color:var(--yesil)}
+.toplam+button{width:100%;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .toplam{display:flex;align-items:center;gap:18px;margin-bottom:16px;background:var(--yesil);color:#fff}
 .toplam b{font-size:60px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .toplam p{margin:0;font-size:20px;line-height:1.25;font-weight:600}
@@ -115,7 +116,8 @@ dialog p{margin:0 0 20px;font-size:19px;overflow-wrap:anywhere}
 .goz .ik{width:20px;height:20px}
 .goz+small{margin-top:7px}
 #belge[open]{display:grid;gap:10px}
-#belge h2{margin:0}
+#belge h2,#aylik h2{margin:0}
+#aylik p{margin:0;font-size:17px}
 #belge p{margin:0 0 8px;font-size:17px}
 #belge button{min-height:54px}
 dialog .hata{margin:0;font-size:17px}
@@ -156,6 +158,8 @@ main{padding-top:28px}
 <dialog id="onay"><p></p><div class="dugmeler"><button data-d="0">Vazgeç</button><button class="ana" data-d="1"></button></div></dialog>
 <dialog id="onizle" aria-label="Belge önizlemesi"><div class="kagit"></div><div class="dugmeler"><button data-o="kapat">Kapat</button><button class="ana" data-o="indir">PDF indir</button></div></dialog>
 <dialog id="belge"><h2>PDF hazır</h2><p></p><button class="ana" data-b="indir">Telefona indir</button><button data-b="paylas"></button><button class="sade" data-b="kapat">Kapat</button></dialog>
+<dialog id="aylik"><form><h2>Aylık PDF</h2><label>Ay<select name="ay"></select></label><label>Kimin kayıtları<select name="kimin"><option value="benim">Benim eklediklerim</option><option value="hepsi">Hepsi</option></select></label>
+<p></p><p class="hata" role="alert"></p><div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">PDF al</button></div></form></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
 <label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label>
 <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label><p class="hata" role="alert"></p>
@@ -186,7 +190,7 @@ const depo = {  // bazı telefonlar çerçeve içinde depolamayı kapatır; o za
   oku() { try { return localStorage.getItem('kurbanKod') || ''; } catch { return ''; } },
   yaz(k) { try { k ? localStorage.setItem('kurbanKod', k) : localStorage.removeItem('kurbanKod'); } catch {} }
 };
-let kod = '', ben = null, sayfa = '', liste = [], suzgec = 'hepsi', yeniKesilen = new Set(), bekleyen = new Set(), surum = 0;
+let kod = '', ben = null, sayfa = '', liste = [], suzgec = 'hepsi', kimin = 'hepsi', yeniKesilen = new Set(), bekleyen = new Set(), surum = 0;
 
 const SUNUCU = 'https://script.google.com/macros/s/AKfycbx_0gt3edEF4lgBneCrTE6so-8HlJ_uoIUzi9XZLgerCONYUaJccrtFkutYjnO4muw/exec';
 async function api(islem, veri) {
@@ -235,7 +239,8 @@ async function gir() {
   $('.kim span').textContent = r.ad;
   const a = $('.kim a'); a.hidden = !r.tablo; if (r.tablo) a.href = r.tablo;
   $('.ust').hidden = false;
-  const s = r.gorev === 'Yönetici' ? ['Kayıt', 'Kesim', 'Kesilenler', 'Kişiler'] : [r.gorev, 'Kesilenler'];
+  kimin = 'hepsi';
+  const s = r.gorev === 'Yönetici' ? ['Kayıt', 'Kesim', 'Kesilenler', 'Kişiler'] : [r.gorev === 'Kesim' ? 'Kesim' : 'Kayıt', 'Kesilenler'];
   $('nav').hidden = false; $('nav>div').className = s.length > 3 ? 'dort' : '';
   $('nav>div').innerHTML = s.map(x => `<button data-s="${x}">${ikon(IKON[x])}${x}</button>`).join('');
   ac(s[0]);
@@ -250,13 +255,21 @@ function ac(s) {
   ciz();
 }
 
+// Yetkiler sunucuda denetlenir; buradakiler yalnızca hangi düğmelerin görüneceğini belirler
+const herkesiGorur = () => ben.gorev === 'Yönetici' || ben.gorev === 'Sorumlu';
+const keser = () => ben.gorev === 'Yönetici' || ben.gorev === 'Kesim';
+const pdfAlir = () => ben.gorev !== 'Kayıt';
+const kiminSuz = () => herkesiGorur() ? '<div class="suz kimin"><button data-k="hepsi">Hepsi</button><button data-k="benim">Benim eklediklerim</button></div>' : '';
+function kiminBagla() { const s = $('.kimin'); if (s) s.onclick = e => { if (e.target.dataset.k) { kimin = e.target.dataset.k; ciz(); } }; }
+const kiminde = k => !herkesiGorur() || kimin === 'hepsi' || k.ekleyen === ben.ad;
 function kayitEkrani() {
   ana.innerHTML = `<div class="iki"><div><h1>Yeni kayıt</h1><form class="kart">
     <label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off" placeholder="Örn. Salih Karakaya"></label>
     <label>Niyet<input name="niyet" required maxlength="140" autocomplete="off" placeholder="Seçin ya da yazın"></label>
     <div class="oneri">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
     <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Örn. 150 € (isteğe bağlı)"></label>
-    <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form></div><div><h2>Kayıtlar</h2><div id="liste"></div></div></div>`;
+    <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form></div><div><h2>Kayıtlar</h2>${herkesiGorur() ? `<div class="arac">${kiminSuz()}</div>` : ''}<div id="liste"></div></div></div>`;
+  kiminBagla();
   const f = $('form', ana);
   let istek = yeniIstek(), son = '';
   $('.oneri').onclick = e => { if (e.target.type === 'button') f.niyet.value = e.target.textContent; };
@@ -270,7 +283,7 @@ function kayitEkrani() {
   $('#liste').onclick = async e => {
     const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
     if (!k) return;
-    if (b.dataset.is === 'onizle') return onizle(k, false);
+    if (b.dataset.is === 'onizle') return onizle(k, pdfAlir());
     if (b.dataset.is === 'duzenle') return duzenle(k);
     if (b.dataset.is === 'sil' && await sor(`${k.ad} kaydı silinsin mi? Bu işlem geri alınamaz.`, 'Kaydı sil')) {
       try { al(await api('sil', { no: k.no })); } catch (x) { uyar(x); }
@@ -295,14 +308,15 @@ function kesimEkrani() {
   $('#liste').onclick = kesimTik;
 }
 function kesilenEkrani() {
-  ana.innerHTML = '<h1>Kesilenler</h1><section class="kart toplam"><b></b><p></p></section>' + arama();
+  ana.innerHTML = '<h1>Kesilenler</h1><section class="kart toplam"><b></b><p></p></section><button id="aylikAc">' + ikon(IKON.pdf) + 'Aylık PDF al</button>' + arama(kiminSuz());
+  kiminBagla(); $('#aylikAc').onclick = aylikSor;
   $('.arac input').oninput = ciz;
   $('#liste').onclick = kesimTik;
 }
 async function kesimTik(e) {
   const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
   if (!k) return;
-  if (b.dataset.is === 'onizle') return onizle(k, ben.gorev !== 'Kayıt');
+  if (b.dataset.is === 'onizle') return onizle(k, pdfAlir());
   if (b.className === 'pdf') return pdfVer(k);
   if (b.dataset.is !== 'kes') return;
   const kesildi = !k.kesildi;
@@ -347,11 +361,12 @@ function ciz() {
   $('#gunSon').textContent = kesilenler.map(k => k.saat.slice(11)).sort().pop() || 'Yok';
   // Kesilen isim gün boyu listesinde kalır, gün bitince Kesilenler sayfasına geçer
   const gecmis = k => k.kesildi && !k.saat.startsWith(bugun), guncel = liste.filter(k => !gecmis(k));
+  document.querySelectorAll('.kimin button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === kimin));
   if (sayfa === 'Kayıt') {
-    const g = [...guncel].reverse();
+    const g = guncel.filter(kiminde).reverse();
     yaz(g.length ? '<ul>' + g.map(k => `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
-        ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>`}</li>`).join('') + '</ul>'
-      : `<p class="bos kart">${t ? 'Bekleyen kayıt yok. Önceki günlerde kesilenler “Kesilenler” sayfasında.' : 'Henüz kayıt yok. İlk ismi formdan ekleyin.'}</p>`);
+        ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : ben.gorev !== 'Yönetici' && k.ekleyen !== ben.ad ? '<span class="etiket">Bekliyor</span>' : `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>`}</li>`).join('') + '</ul>'
+      : `<p class="bos kart">${t && kimin === 'benim' ? 'Eklediğiniz bekleyen kayıt yok.' : t ? 'Bekleyen kayıt yok. Önceki günlerde kesilenler “Kesilenler” sayfasında.' : 'Henüz kayıt yok. İlk ismi formdan ekleyin.'}</p>`);
   } else if (sayfa === 'Kesim') {
     const ara = kucuk($('.arac input').value.trim());
     document.querySelectorAll('.suz button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === suzgec));
@@ -361,9 +376,9 @@ function ciz() {
       <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}<br>${gozDugme(k)}</div>${pdfDugme(k)}</li>`).join('') + '</ul>'
       : `<p class="bos kart">${!t ? 'Henüz kayıt yok. Eklenen isimler burada kendiliğinden görünür.' : ara ? 'Bu isim burada yok. Önceki günlerde kesildiyse “Kesilenler” sayfasındadır.' : suzgec === 'kesilen' ? 'Bugün henüz kesilen yok.' : 'Bekleyen kurban kalmadı.'}</p>`);
   } else if (sayfa === 'Kesilenler') {
-    const ara = kucuk($('.arac input').value.trim()), hepsi = liste.filter(gecmis), kesen = ben.gorev !== 'Kayıt';
-    $('.toplam b').textContent = hepsi.length + n;
-    $('.toplam p').innerHTML = `${kesen ? 'Bugüne kadar kesilen toplam kurban' : 'Eklediğiniz kayıtlardan bugüne kadar kesilen'}<small>${n ? `Bugün kesilen ${n} kurban da sayıldı, gün bitince bu listeye geçer.` : 'Bugün kesilen yok.'}</small>`;
+    const ara = kucuk($('.arac input').value.trim()), hepsi = liste.filter(k => gecmis(k) && kiminde(k)), bugunku = kesilenler.filter(kiminde).length;
+    $('.toplam b').textContent = hepsi.length + bugunku;
+    $('.toplam p').innerHTML = `${pdfAlir() && !(herkesiGorur() && kimin === 'benim') ? 'Bugüne kadar kesilen toplam kurban' : 'Eklediğiniz kayıtlardan bugüne kadar kesilen'}<small>${bugunku ? `Bugün kesilen ${bugunku} kurban da sayıldı, gün bitince bu listeye geçer.` : 'Bugün kesilen yok.'}</small>`;
     const gunler = new Map();
     for (const k of hepsi.filter(k => kucuk(k.ad).includes(ara)).sort((a, b) => b.saat.localeCompare(a.saat) || b.no - a.no)) {
       const g = k.saat.slice(0, 10);
@@ -372,7 +387,7 @@ function ciz() {
     const gunAdi = g => !g ? 'Tarihi yok' : new Date(g + 'T12:00Z').toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
     yaz(gunler.size ? [...gunler].map(([g, l]) => `<h2>${gunAdi(g)}<span>${l.length} kurban</span></h2><ul>` + l.map(k => `<li class="kayit tamam"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span>
       <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${k.saat ? `Saat ${k.saat.slice(11)}, kesen` : 'Kesen'} ${kacis(k.kesen || 'belirtilmemiş')}<br>Ekleyen ${kacis(k.ekleyen)}</small></div>
-      ${kesen ? pdfDugme(k) + `<div class="islem"><button class="sade" data-is="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''}>İşareti kaldır</button></div>` : ''}</li>`).join('') + '</ul>').join('')
+      ${pdfAlir() ? pdfDugme(k) : ''}${keser() ? `<div class="islem"><button class="sade" data-is="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''}>İşareti kaldır</button></div>` : ''}</li>`).join('') + '</ul>').join('')
       : `<p class="bos kart">${ara && hepsi.length ? 'Kesilenlerde bu isim yok.' : 'Önceki günlerden kesilen yok. Bugün kesilenler gün bitince buraya geçer.'}</p>`);
   }
 }
@@ -380,7 +395,7 @@ const pdfDugme = k => `<button class="pdf" data-no="${k.no}" aria-label="${kacis
 
 async function kisiEkrani() {
   ana.innerHTML = `<h1>Kişiler</h1><form class="kart"><label>Ad<input name="ad" required maxlength="60" autocomplete="off"></label>
-    <label>Görev<select name="gorev"><option value="Kayıt">Kayıt: isim ve niyet girer</option><option value="Kesim">Kesim: kesildi işaretler, PDF indirir</option><option value="Yönetici">Yönetici: hepsini yapar</option></select></label>
+    <label>Görev<select name="gorev"><option value="Kayıt">Kayıt: isim ve niyet girer</option><option value="Sorumlu">Sorumlu: herkesi görür, kendi eklediğini değiştirir</option><option value="Kesim">Kesim: kesildi işaretler, PDF indirir</option><option value="Yönetici">Yönetici: hepsini yapar</option></select></label>
     <p class="hata" role="alert"></p><button class="ana">Kişiyi ekle</button></form><h2>Kayıtlı kişiler</h2><div id="kisiler"><p class="bos kart">Yükleniyor</p></div>`;
   const f = $('form', ana), kutu = $('#kisiler');
   let r;
@@ -509,26 +524,137 @@ async function resimCizim(satir, sus) {
   for (const [yollar, t] of sus) { g.save(); g.translate(0, t); for (const [r, yol] of yollar) { g.fillStyle = r === 1 ? '#fff' : '#000'; g[r === 'cizgi' ? 'stroke' : 'fill'](new Path2D(yol)); } g.restore(); }
   return { w: c.width, h: c.height, jpg: new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .93))).arrayBuffer()) };
 }
-async function pdfYap(k) {
-  const { satir, sus } = yerlesim(k), cizgi = cizgiCizim(satir, sus), resim = cizgi === null && await resimCizim(satir, sus);
+// nesneler: 1'den başlayan PDF nesneleri; her biri metin ya da bayt parçalarından oluşan dizi
+function pdfKur(nesneler, baslik) {
   const parca = [], yer = []; let boy = 0;
   const ekle = p => { const b = typeof p === 'string' ? new TextEncoder().encode(p) : p; parca.push(b); boy += b.length; };
-  const nesne = (n, ...p) => { yer[n] = boy; ekle(`${n} 0 obj\n`); p.forEach(ekle); ekle('\nendobj\n'); };
-  const cizim = cizgi ?? 'q 842 0 0 595 0 0 cm /R Do Q';
   ekle('%PDF-1.4\n');
-  nesne(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  nesne(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  nesne(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << ${resim ? '/XObject << /R 5 0 R >> ' : ''}>> >>`);
-  nesne(4, `<< /Length ${cizim.length} >>\nstream\n${cizim}\nendstream`);
-  if (resim) nesne(5, `<< /Type /XObject /Subtype /Image /Width ${resim.w} /Height ${resim.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${resim.jpg.length} >>\nstream\n`, resim.jpg, '\nendstream');
-  const bilgi = resim ? 6 : 5, baslik = [...dosyaAdi(k).slice(0, -4)].flatMap(c => c.split('')).map(c => c.charCodeAt(0).toString(16).padStart(4, '0')).join('');
-  nesne(bilgi, `<< /Title <feff${baslik}> >>`);
+  [...nesneler, [`<< /Title <feff${baslik.split('').map(c => c.charCodeAt(0).toString(16).padStart(4, '0')).join('')}> >>`]].forEach((p, i) => {
+    yer.push(boy); ekle(`${i + 1} 0 obj\n`); p.forEach(ekle); ekle('\nendobj\n');
+  });
   const x = boy, n = yer.length;
-  ekle(`xref\n0 ${n}\n0000000000 65535 f \n` + yer.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') + `trailer << /Size ${n} /Root 1 0 R /Info ${bilgi} 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  ekle(`xref\n0 ${n + 1}\n0000000000 65535 f \n` + yer.map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') + `trailer << /Size ${n + 1} /Root 1 0 R /Info ${n} 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(parca, { type: 'application/pdf' });
 }
+const akis = (s, tur = '') => [`<< ${tur}/Length ${s.length} >>\nstream\n${s}\nendstream`];
+const resimNesne = r => [`<< /Type /XObject /Subtype /Image /Width ${r.w} /Height ${r.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${r.jpg.length} >>\nstream\n`, r.jpg, '\nendstream'];
+async function pdfYap(k) {
+  const { satir, sus } = yerlesim(k), cizgi = cizgiCizim(satir, sus), resim = cizgi === null && await resimCizim(satir, sus);
+  return pdfKur([
+    ['<< /Type /Catalog /Pages 2 0 R >>'], ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
+    [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << ${resim ? '/XObject << /R 5 0 R >> ' : ''}>> >>`],
+    akis(cizgi ?? 'q 842 0 0 595 0 0 cm /R Do Q'), ...(resim ? [resimNesne(resim)] : [])
+  ], dosyaAdi(k).slice(0, -4));
+}
+const dosyaTemiz = m => buyuk(m).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/^\.+|\.+$/g, '');
+const dosyaAdi = k => (dosyaTemiz(k.ad) || 'KURBAN') + '.pdf';
+
+// --- Aylık liste ---
+const ayAdi = ay => new Date(ay + '-15T12:00Z').toLocaleDateString('tr-TR', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+// Kesen kişi için kestikleri (kesim ayına göre), diğerleri için eklenen kayıtlar (kayıt ayına göre)
+const aylikAlan = k => (ben.gorev === 'Kesim' ? (k.kesildi ? k.saat : '') : k.eklendi).slice(0, 7);
+const aylikKayit = (ay, hepsi) => liste.filter(k => aylikAlan(k) === ay && (hepsi || (ben.gorev === 'Kesim' ? k.kesen : k.ekleyen) === ben.ad));
+function aylikSor() {
+  const d = $('#aylik'), f = $('form', d), genis = herkesiGorur();
+  const aylar = [...new Set([new Date().toLocaleDateString('sv-SE', { timeZone: DILIM }).slice(0, 7), ...liste.map(aylikAlan).filter(Boolean)])].sort().reverse();
+  f.ay.innerHTML = aylar.map(a => `<option value="${a}">${ayAdi(a)}</option>`).join('');
+  f.kimin.value = genis ? kimin : 'benim'; f.kimin.parentNode.hidden = !genis; $('.hata', f).textContent = '';
+  const secilen = () => aylikKayit(f.ay.value, genis && f.kimin.value === 'hepsi');
+  f.onchange = () => {
+    const n = secilen().length;
+    $('p', f).textContent = n ? `${n} kurban ${ben.gorev === 'Kesim' ? 'kestiniz.' : 'listelenecek.'}` : 'Bu ayda kayıt yok.';
+    $('.ana', f).disabled = !n;
+  };
+  f.onchange();
+  $('button[type=button]', f).onclick = () => d.close();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const ay = f.ay.value, hepsi = genis && f.kimin.value === 'hepsi', kim = hepsi ? 'Tüm kayıtlar' : ben.ad;
+    try {
+      const ad = dosyaTemiz(`${ayAdi(ay)} - ${kim}`);
+      const blob = await aylikPdf(ay, secilen(), hepsi, kim, ad);
+      d.close(); teslim(blob, ad + '.pdf');
+    } catch { $('.hata', f).textContent = 'PDF hazırlanamadı. Tekrar deneyin.'; }
+  };
+  d.showModal();
+}
+async function aylikPdf(ay, kayitlar, hepsi, kim, baslik) {
+  const G = 595, Y = 842, K = 36, B = 9, S = 12, gun = s => s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)}` : '–';
+  const para = f => /^\d+$/.test(f) ? Number(f).toLocaleString('tr-TR') : f.replace(/€/g, ' EUR').replace(/\$/g, ' USD').replace(/₺/g, ' TL').replace(/£/g, ' GBP');
+  const fiyatli = ben.gorev !== 'Kesim';
+  const kolon = [['No', 30, k => String(k.no)], ['Kayıt', 60, k => gun(k.eklendi)], ['Kimin adına', fiyatli ? 140 : 175, k => k.ad],
+    ['Niyet', fiyatli ? 147 : 184, k => k.niyet], ...(fiyatli ? [['Fiyat', 72, k => para(k.fiyat || '')]] : []), ['Durum', 74, k => k.kesildi ? `Kesildi ${gun(k.saat)}` : 'Bekliyor']];
+  // Her harf ve resim belgede bir kez durur, sayfalar onlara adıyla başvurur
+  const kaynak = new Map(), yazilamayan = kayitlar.some(k => kolon.some(c => uydur(buyuk(c[2](k)), 'N') === null));
+  if (yazilamayan) await Promise.race([document.fonts.load(CSS_YAZI.N, 'A'), new Promise(r => setTimeout(r, 4000))]);
+  const bol = (m, gen) => {
+    const s = [''];
+    for (let w of buyuk(m).split(' ')) {
+      const d = (s[s.length - 1] + ' ' + w).trim();
+      if (en(d, 'N') * B <= gen) { s[s.length - 1] = d; continue; }
+      if (s[s.length - 1]) s.push('');
+      for (const c of w) { if (en(s[s.length - 1] + c, 'N') * B > gen) s.push(''); s[s.length - 1] += c; }
+    }
+    return s;
+  };
+  const resimYap = async m => {
+    const o = 4, c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.ceil((en(m, 'N') * 10 + 2) * o); c.height = 15 * o;
+    g.scale(o, o); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+    g.font = CSS_YAZI.N.replace('100px', '10px'); g.textAlign = 'center'; g.fillText(m, c.width / o / 2, 11);
+    return { w: c.width, h: c.height, jpg: new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .93))).arrayBuffer()) };
+  };
+  const yaz = async (m, y, b, x, t) => {  // t: sayfanın üstünden taban çizgisi
+    const h = uydur(m, y), f = v => +v.toFixed(2); let s = '';
+    if (h === null) {
+      const ad = 'R' + [...m].map(c => c.codePointAt(0).toString(16)).join('_');
+      if (!kaynak.has(ad)) kaynak.set(ad, resimNesne(await resimYap(m)));
+      return `q ${f(en(m, y) * b + b / 5)} 0 0 ${f(b * 1.5)} ${f(x - b / 10)} ${f(Y - t - b * .4)} cm /${ad} Do Q\n`;
+    }
+    for (let i = 0; i < h.length; i++) {
+      const [w, yol] = HARF[y].h[h[i]], ad = y + h.charCodeAt(i);
+      if (yol) {
+        if (!kaynak.has(ad)) kaynak.set(ad, akis(pdfYol(yol, 0, 0, 1) + 'f', '/Type /XObject /Subtype /Form /BBox [-500 -500 2000 1500] /Resources << >> '));
+        s += `q ${b / 1000} 0 0 ${b / 1000} ${f(x)} ${f(Y - t)} cm /${ad} Do Q\n`;
+      }
+      x += (w + (ARA[y][h.slice(i, i + 2)] || 0)) * b / 1000;
+    }
+    return s;
+  };
+  const sayfalar = []; let t;
+  const koy = s => sayfalar[sayfalar.length - 1] += s;
+  const basliklar = async () => {
+    koy(`0.07 0.15 0.23 rg ${K} ${Y - t - 20} ${G - 2 * K} 20 re f\n1 1 1 rg\n`);
+    let x = K + 5; for (const [ad, w] of kolon) { koy(await yaz(buyuk(ad), 'N', B, x, t + 13)); x += w; }
+    koy('0 0 0 rg\n'); t += 20;
+  };
+  const yeniSayfa = async () => { sayfalar.push('1 1 1 rg 0 0 595 842 re f\n0 0 0 rg\n'); t = K; };
+  await yeniSayfa();
+  koy(await yaz(buyuk(ayAdi(ay)) + ' KURBAN LİSTESİ', 'I', 19, K, t + 18));
+  const kimB = Math.min(13, (G - 2 * K) / en(buyuk(kim), 'N'));
+  koy(await yaz(buyuk(kim), 'N', kimB, K, t + 40));
+  const kes = kayitlar.filter(k => k.kesildi).length;
+  koy(await yaz(ben.gorev === 'Kesim' ? `KESTİĞİ KURBAN: ${kes}` : `TOPLAM: ${kayitlar.length}     KESİLEN: ${kes}     BEKLEYEN: ${kayitlar.length - kes}`, 'N', 11, K, t + 60));
+  t += 74; await basliklar();
+  for (const k of kayitlar) {
+    const hucre = kolon.map(([, w, al]) => bol(al(k), w - 8));
+    if (hepsi) hucre[2].push(...bol('Ekleyen: ' + k.ekleyen, kolon[2][1] - 8));
+    const boy = Math.max(...hucre.map(h => h.length)) * S + 8;
+    if (t + boy > Y - 50) { await yeniSayfa(); await basliklar(); }
+    let x = K + 5;
+    for (let c = 0; c < kolon.length; c++) { for (let i = 0; i < hucre[c].length; i++) koy(await yaz(hucre[c][i], 'N', B, x, t + 13 + i * S)); x += kolon[c][1]; }
+    t += boy; koy(`0.8 0.8 0.8 rg ${K} ${(Y - t).toFixed(2)} ${G - 2 * K} 0.6 re f\n0 0 0 rg\n`);
+  }
+  for (let i = 0; i < sayfalar.length; i++) { const m = `SAYFA ${i + 1} / ${sayfalar.length}`; sayfalar[i] += await yaz(m, 'N', B, (G - en(m, 'N') * B) / 2, Y - 24); }
+  const ilk = 4, son = ilk + sayfalar.length * 2;
+  return pdfKur([
+    ['<< /Type /Catalog /Pages 2 0 R >>'], [`<< /Type /Pages /Kids [${sayfalar.map((_, i) => `${ilk + i * 2} 0 R`).join(' ')}] /Count ${sayfalar.length} >>`],
+    [`<< /XObject << ${[...kaynak.keys()].map((ad, i) => `/${ad} ${son + i} 0 R`).join(' ')} >> >>`],
+    ...sayfalar.flatMap((s, i) => [[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${G} ${Y}] /Contents ${ilk + i * 2 + 1} 0 R /Resources 3 0 R >>`], akis(s)]),
+    ...kaynak.values()
+  ], baslik);
+}
 // Dosya kurban sahibinin adıyla iner ve paylaşılır
-const dosyaAdi = k => (buyuk(k.ad).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/^\.+|\.+$/g, '') || 'KURBAN') + '.pdf';
 // Önizleme PDF ile aynı yerleşimi kullanır, PDF açamayan telefonda da görünür
 function onizle(k, indirilir) {
   const { satir, sus } = yerlesim(k), d = $('#onizle');
@@ -555,7 +681,9 @@ function kaydet(blob, ad) {
 // paylaşma menüsü ancak yeni bir dokunuşla açılabilir.
 const pdfVer = async k => { try { await pdfIndir(k); } catch { uyar(Error('PDF hazırlanamadı. Tekrar deneyin.')); } };
 async function pdfIndir(k) {
-  const blob = await pdfYap(k), ad = dosyaAdi(k);
+  teslim(await pdfYap(k), dosyaAdi(k));
+}
+function teslim(blob, ad) {
   if (!matchMedia('(pointer: coarse)').matches) return kaydet(blob, ad);
   const d = $('#belge'), dosya = new File([blob], ad, { type: 'application/pdf' });
   const paylasilir = !!navigator.canShare?.({ files: [dosya] });
