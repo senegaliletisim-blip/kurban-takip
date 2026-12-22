@@ -264,7 +264,7 @@ function kiminBagla() { const s = $('.kimin'); if (s) s.onclick = e => { if (e.t
 const kiminde = k => !herkesiGorur() || kimin === 'hepsi' || k.ekleyen === ben.ad;
 function kayitEkrani() {
   ana.innerHTML = `<div class="iki"><div><h1>Yeni kayıt</h1><form class="kart">
-    <label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off" placeholder="Örn. Salih Karakaya"></label>
+    <label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off" placeholder="Örn. Ahmet Yılmaz"></label>
     <label>Niyet<input name="niyet" required maxlength="140" autocomplete="off" placeholder="Seçin ya da yazın"></label>
     <div class="oneri">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
     <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Örn. 150 € (isteğe bağlı)"></label>
