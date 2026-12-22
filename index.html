@@ -76,6 +76,13 @@ input::placeholder{color:#7c7a76}
 .suz{display:flex;gap:8px}
 .suz button{flex:1;padding:0 6px;border-radius:24px;border-color:transparent;box-shadow:var(--golge)}
 .suz button[aria-pressed=true]{background:var(--gece);color:#fff}
+#liste h2{display:flex;justify-content:space-between;gap:12px;font-size:18px;margin:24px 0 10px}
+#liste h2 span{color:var(--yesil)}
+.toplam{display:flex;align-items:center;gap:18px;margin-bottom:16px;background:var(--yesil);color:#fff}
+.toplam b{font-size:60px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.toplam p{margin:0;font-size:20px;line-height:1.25;font-weight:600}
+.toplam small{display:block;margin-top:4px;font-size:16px;font-weight:400;color:#d8ece1}
+.dort button{flex:1 1 auto}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 li{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:12px;box-shadow:var(--golge)}
 li.tamam{background:var(--yesil-acik)}
@@ -128,9 +135,8 @@ dialog .hata{margin:0;font-size:17px}
 main{padding-top:28px}
 .iki{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
 .iki h2{margin-top:0;font-size:28px;line-height:1.1;margin-bottom:14px}
-.arac{grid-template-columns:1fr 1fr}
 }
-@media(max-width:480px){li{gap:11px;padding:10px}.bilgi b{font-size:18px}.kes{min-width:92px;font-size:17px}.pdf{min-width:60px}}
+@media(max-width:480px){.dort{gap:2px}.dort button{flex-direction:column;gap:2px;padding:6px 3px;font-size:14px}nav .dort .ik{display:block;width:20px;height:20px}li{gap:11px;padding:10px}.bilgi b{font-size:18px}.kes{min-width:92px;font-size:17px}.pdf{min-width:60px}}
 @media(max-width:380px){.halka{width:112px;height:112px}.halka b{font-size:46px}.durum{gap:14px}.durum p{font-size:23px}.gun{padding:12px 13px}.gun div+div{padding-left:10px}.gun dd{font-size:27px}.kim a,.kim button{padding:0 9px}nav .ik{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -158,7 +164,7 @@ main{padding-top:28px}
 const $ = (s, k = document) => k.querySelector(s), ana = $('main');
 const kacis = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ikon = d => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
+const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kesilenler': 'M20 6L9 17l-5-5', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
 // Bayram sabahı manzarası; "a" aynı sayfadaki iki çizimin renk tanımlarını ayırır
 const yildiz = [[60,40],[150,95],[245,30],[330,70],[455,36],[540,100],[660,28],[1010,50],[1090,120],[1170,38],[905,96],[760,72]];
 const koyun = (x, y, o, yon = 1) => `<g transform="translate(${x} ${y}) scale(${o * yon} ${o})"><path d="M-26 8v26M-14 10v25M14 10v25M25 8v26" stroke="#2b2320" stroke-width="6" stroke-linecap="round"/><path d="M-38 0c-8-12 2-24 13-22 4-11 19-13 26-5 9-7 23-3 25 7 12 0 17 14 9 22 2 12-13 18-22 12-8 8-22 7-28 0-11 5-24-2-23-14z" fill="#e9d6c0"/><path d="M-37 3c3 11 14 15 22 10 7 7 20 8 28 0 9 6 22 1 22-10 3-3 4-7 3-11-8 9-20 10-28 5-9 6-21 6-29 0-7 6-14 7-18 6z" fill="#c9a98d"/><path d="M34-26c8-6 20-2 24 7l5 10c2 5-3 9-8 8l-13-3c-9-2-13-16-8-22z" fill="#3a2d28"/><path d="M38-25c-12-8-20 6-11 12 7 4 13-3 8-8" fill="none" stroke="#f3b75f" stroke-width="5" stroke-linecap="round"/></g>`;
@@ -172,6 +178,7 @@ const sahne = a => `<svg class="sahne" viewBox="0 0 1200 520" preserveAspectRati
   ${a === 'k' ? koyun(548, 460, .68) + koyun(610, 470, .45, -1) + koyun(502, 474, .4) : koyun(500, 452, .95) + koyun(586, 462, .62, -1) + koyun(428, 466, .55)}</svg>`;
 const niyetRenk = n => { const i = ben.niyetler.indexOf(n); return 'n' + (i < 0 ? 5 : i % 5); };
 const gozDugme = k => `<button class="goz" data-is="onizle" data-no="${k.no}" aria-label="${kacis(k.ad)}: belgeyi önizle">${ikon(IKON.goz)}Önizle</button>`;
+const fiyatEtiket = f => f ? ` <span class="niyet fiyat">${kacis(/^\d+$/.test(f) ? Number(f).toLocaleString('tr-TR') : f)}</span>` : '';
 const niyetEtiket = n => `<span class="niyet ${niyetRenk(n)}">${kacis(n)}</span>`;
 const DILIM = 'Africa/Dakar';  // e-tablonun saat dilimiyle aynı olmalı
 const kucuk = s => s.toLocaleLowerCase('tr');
@@ -228,8 +235,8 @@ async function gir() {
   $('.kim span').textContent = r.ad;
   const a = $('.kim a'); a.hidden = !r.tablo; if (r.tablo) a.href = r.tablo;
   $('.ust').hidden = false;
-  const s = r.gorev === 'Yönetici' ? ['Kayıt', 'Kesim', 'Kişiler'] : [r.gorev];
-  $('nav').hidden = s.length < 2;
+  const s = r.gorev === 'Yönetici' ? ['Kayıt', 'Kesim', 'Kesilenler', 'Kişiler'] : [r.gorev, 'Kesilenler'];
+  $('nav').hidden = false; $('nav>div').className = s.length > 3 ? 'dort' : '';
   $('nav>div').innerHTML = s.map(x => `<button data-s="${x}">${ikon(IKON[x])}${x}</button>`).join('');
   ac(s[0]);
 }
@@ -239,7 +246,7 @@ $('nav').onclick = e => { const b = e.target.closest('button'); if (b) ac(b.data
 function ac(s) {
   sayfa = s;
   document.querySelectorAll('nav button').forEach(b => b.dataset.s === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  ({ 'Kayıt': kayitEkrani, 'Kesim': kesimEkrani, 'Kişiler': kisiEkrani })[s]();
+  ({ 'Kayıt': kayitEkrani, 'Kesim': kesimEkrani, 'Kesilenler': kesilenEkrani, 'Kişiler': kisiEkrani })[s]();
   ciz();
 }
 
@@ -279,33 +286,44 @@ function duzenle(k) {
   d.showModal();
 }
 
+const arama = (ek = '') => `<div class="arac"><input type="search" aria-label="İsim ara" placeholder="İsim ara" autocomplete="off">${ek}</div><div id="liste"></div>`;
 function kesimEkrani() {
   suzgec = 'hepsi'; yeniKesilen.clear();
-  ana.innerHTML = `<h1>Kesim listesi</h1><div class="arac"><input type="search" aria-label="İsim ara" placeholder="İsim ara" autocomplete="off">
-    <div class="suz"><button data-f="hepsi">Hepsi</button><button data-f="bekleyen">Bekleyen</button><button data-f="kesilen">Kesilen</button></div></div><div id="liste"></div>`;
+  ana.innerHTML = '<h1>Kesim listesi</h1>' + arama('<div class="suz"><button data-f="hepsi">Hepsi</button><button data-f="bekleyen">Bekleyen</button><button data-f="kesilen">Kesilen</button></div>');
   $('.arac input').oninput = ciz;
   $('.suz').onclick = e => { if (e.target.dataset.f) { suzgec = e.target.dataset.f; yeniKesilen.clear(); ciz(); } };
-  $('#liste').onclick = async e => {
-    const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
-    if (!k) return;
-    if (b.dataset.is === 'onizle') return onizle(k, true);
-    if (b.className === 'pdf') return pdfVer(k);
-    if (b.className !== 'kes') return;
-    const kesildi = !k.kesildi;
-    if (!kesildi && !await sor(`${k.ad} için "kesildi" işareti kaldırılsın mı?`, 'İşareti kaldır')) return;
-    bekleyen.add(k.no); surum++; ciz();
-    let yeni;
-    try { yeni = await api('kes', { no: k.no, kesildi }); if (kesildi) { yeniKesilen.add(k.no); sonKesilen = k.no; setTimeout(() => sonKesilen = null, 600); } } catch (x) { uyar(x); }
-    bekleyen.delete(k.no);
-    if (yeni) al(yeni); else ciz();
-  };
+  $('#liste').onclick = kesimTik;
+}
+function kesilenEkrani() {
+  ana.innerHTML = '<h1>Kesilenler</h1><section class="kart toplam"><b></b><p></p></section>' + arama();
+  $('.arac input').oninput = ciz;
+  $('#liste').onclick = kesimTik;
+}
+async function kesimTik(e) {
+  const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
+  if (!k) return;
+  if (b.dataset.is === 'onizle') return onizle(k, ben.gorev !== 'Kayıt');
+  if (b.className === 'pdf') return pdfVer(k);
+  if (b.dataset.is !== 'kes') return;
+  const kesildi = !k.kesildi;
+  if (!kesildi && !await sor(`${k.ad} için "kesildi" işareti kaldırılsın mı? Kayıt yeniden bekleyenlere döner.`, 'İşareti kaldır')) return;
+  bekleyen.add(k.no); surum++; ciz();
+  let yeni;
+  try { yeni = await api('kes', { no: k.no, kesildi }); if (kesildi) { sonKesilen = k.no; setTimeout(() => sonKesilen = null, 600); } } catch (x) { uyar(x); }
+  bekleyen.delete(k.no);
+  if (yeni) al(yeni); else ciz();
 }
 
-function al(yeni) { surum++; liste = yeni; ciz(); }
+// "Bekleyen" süzgecindeyken kesilen isim hemen kaybolmaz: satırlar parmağın altından kayıp yanlış isme basılmasın.
+function listeyiAl(yeni) {
+  if (sayfa === 'Kesim') for (const k of yeni) if (k.kesildi && liste.some(x => x.no === k.no && !x.kesildi)) yeniKesilen.add(k.no);
+  liste = yeni; ciz();
+}
+function al(yeni) { surum++; listeyiAl(yeni); }
 async function yenile() {
   if (!ben || document.hidden || sayfa === 'Kişiler' || bekleyen.size) return;
   const s = ++surum;
-  try { const y = await api('liste'); if (s === surum && ben) { liste = y; ciz(); } } catch {}
+  try { const y = await api('liste'); if (s === surum && ben) listeyiAl(y); } catch {}
 }
 let sonCizim = '', sonKesilen = null;
 function yaz(html) {
@@ -327,24 +345,38 @@ function ciz() {
   $('#gunBek').textContent = kalan;
   $('#gunKes').textContent = n;
   $('#gunSon').textContent = kesilenler.map(k => k.saat.slice(11)).sort().pop() || 'Yok';
+  // Kesilen isim gün boyu listesinde kalır, gün bitince Kesilenler sayfasına geçer
+  const gecmis = k => k.kesildi && !k.saat.startsWith(bugun), guncel = liste.filter(k => !gecmis(k));
   if (sayfa === 'Kayıt') {
-    yaz(t ? '<ul>' + [...liste].reverse().map(k => {
-      const benim = ben.gorev === 'Yönetici' || k.ekleyen === ben.ad;
-      return `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${k.fiyat ? ` <span class="niyet fiyat">${kacis(/^\d+$/.test(k.fiyat) ? Number(k.fiyat).toLocaleString('tr-TR') : k.fiyat)}</span>` : ''}<br>${gozDugme(k)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
-        ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : benim ? `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>` : '<span class="etiket">Bekliyor</span>'}</li>`;
-    }).join('') + '</ul>' : '<p class="bos kart">Henüz kayıt yok. İlk ismi yukarıdan ekleyin.</p>');
+    const g = [...guncel].reverse();
+    yaz(g.length ? '<ul>' + g.map(k => `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
+        ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>`}</li>`).join('') + '</ul>'
+      : `<p class="bos kart">${t ? 'Bekleyen kayıt yok. Önceki günlerde kesilenler “Kesilenler” sayfasında.' : 'Henüz kayıt yok. İlk ismi formdan ekleyin.'}</p>`);
   } else if (sayfa === 'Kesim') {
     const ara = kucuk($('.arac input').value.trim());
     document.querySelectorAll('.suz button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === suzgec));
-    // Yeni kesilen isim "Bekleyen" listesinde yerinde kalır; satırlar parmağın altından kaymaz
-    const g = liste.filter(k => (suzgec === 'hepsi' || (suzgec === 'kesilen') === k.kesildi || (suzgec === 'bekleyen' && yeniKesilen.has(k.no))) && kucuk(k.ad).includes(ara));
+    const g = guncel.filter(k => (suzgec === 'hepsi' || (suzgec === 'kesilen') === k.kesildi || (suzgec === 'bekleyen' && yeniKesilen.has(k.no))) && kucuk(k.ad).includes(ara));
     yaz(g.length ? '<ul>' + g.map(k => `<li class="${k.kesildi ? 'tamam' : ''} ${k.no === sonKesilen ? 'yeni' : ''}">
-      <button class="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''} aria-pressed="${k.kesildi}" aria-label="${kacis(k.ad)}: kesildi">${bekleyen.has(k.no) ? 'Bekleyin' : k.kesildi ? `✓ Kesildi<small>${k.saat.slice(11)}</small>` : 'Kesildi'}</button>
-      <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}<br>${gozDugme(k)}</div>
-      <button class="pdf" data-no="${k.no}" aria-label="${kacis(k.ad)}: PDF indir">${ikon(IKON.pdf)}PDF<br>indir</button></li>`).join('') + '</ul>'
-      : `<p class="bos kart">${!t ? 'Henüz kayıt yok. Eklenen isimler burada kendiliğinden görünür.' : ara ? 'Bu isimde kayıt bulunamadı.' : suzgec === 'bekleyen' ? 'Bekleyen kurban kalmadı.' : 'Henüz kesilen yok.'}</p>`);
+      <button class="kes" data-is="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''} aria-pressed="${k.kesildi}" aria-label="${kacis(k.ad)}: kesildi">${bekleyen.has(k.no) ? 'Bekleyin' : k.kesildi ? `✓ Kesildi<small>${k.saat.slice(11)}</small>` : 'Kesildi'}</button>
+      <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}<br>${gozDugme(k)}</div>${pdfDugme(k)}</li>`).join('') + '</ul>'
+      : `<p class="bos kart">${!t ? 'Henüz kayıt yok. Eklenen isimler burada kendiliğinden görünür.' : ara ? 'Bu isim burada yok. Önceki günlerde kesildiyse “Kesilenler” sayfasındadır.' : suzgec === 'kesilen' ? 'Bugün henüz kesilen yok.' : 'Bekleyen kurban kalmadı.'}</p>`);
+  } else if (sayfa === 'Kesilenler') {
+    const ara = kucuk($('.arac input').value.trim()), hepsi = liste.filter(gecmis), kesen = ben.gorev !== 'Kayıt';
+    $('.toplam b').textContent = hepsi.length + n;
+    $('.toplam p').innerHTML = `${kesen ? 'Bugüne kadar kesilen toplam kurban' : 'Eklediğiniz kayıtlardan bugüne kadar kesilen'}<small>${n ? `Bugün kesilen ${n} kurban da sayıldı, gün bitince bu listeye geçer.` : 'Bugün kesilen yok.'}</small>`;
+    const gunler = new Map();
+    for (const k of hepsi.filter(k => kucuk(k.ad).includes(ara)).sort((a, b) => b.saat.localeCompare(a.saat) || b.no - a.no)) {
+      const g = k.saat.slice(0, 10);
+      gunler.has(g) ? gunler.get(g).push(k) : gunler.set(g, [k]);
+    }
+    const gunAdi = g => !g ? 'Tarihi yok' : new Date(g + 'T12:00Z').toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+    yaz(gunler.size ? [...gunler].map(([g, l]) => `<h2>${gunAdi(g)}<span>${l.length} kurban</span></h2><ul>` + l.map(k => `<li class="kayit tamam"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span>
+      <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${k.saat ? `Saat ${k.saat.slice(11)}, kesen` : 'Kesen'} ${kacis(k.kesen || 'belirtilmemiş')}<br>Ekleyen ${kacis(k.ekleyen)}</small></div>
+      ${kesen ? pdfDugme(k) + `<div class="islem"><button class="sade" data-is="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''}>İşareti kaldır</button></div>` : ''}</li>`).join('') + '</ul>').join('')
+      : `<p class="bos kart">${ara && hepsi.length ? 'Kesilenlerde bu isim yok.' : 'Önceki günlerden kesilen yok. Bugün kesilenler gün bitince buraya geçer.'}</p>`);
   }
 }
+const pdfDugme = k => `<button class="pdf" data-no="${k.no}" aria-label="${kacis(k.ad)}: PDF indir">${ikon(IKON.pdf)}PDF<br>indir</button>`;
 
 async function kisiEkrani() {
   ana.innerHTML = `<h1>Kişiler</h1><form class="kart"><label>Ad<input name="ad" required maxlength="60" autocomplete="off"></label>
@@ -547,7 +579,7 @@ async function pdfIndir(k) {
 
 $('.ust').insertAdjacentHTML('afterbegin', sahne('u'));
 setInterval(yenile, 10000);
-document.addEventListener('visibilitychange', yenile);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { yeniKesilen.clear(); yenile(); } });
 kod = depo.oku();
 if (kod) { ana.innerHTML = '<p class="bos">Yükleniyor</p>'; gir().catch(x => { if (!ben) girisEkrani(x.message); }); } else girisEkrani();
 </script>
