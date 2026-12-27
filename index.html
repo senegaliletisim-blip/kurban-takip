@@ -162,7 +162,8 @@ main{padding-top:28px}
 <p></p><p class="hata" role="alert"></p><div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">PDF al</button></div></form></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
 <label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label>
-<label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label><p class="hata" role="alert"></p>
+<label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label>
+<label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label><p class="hata" role="alert"></p>
 <div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">Kaydet</button></div></form></dialog>
 <script>
 const $ = (s, k = document) => k.querySelector(s), ana = $('main');
@@ -183,6 +184,8 @@ const sahne = a => `<svg class="sahne" viewBox="0 0 1200 520" preserveAspectRati
 const niyetRenk = n => { const i = ben.niyetler.indexOf(n); return 'n' + (i < 0 ? 5 : i % 5); };
 const gozDugme = k => `<button class="goz" data-is="onizle" data-no="${k.no}" aria-label="${kacis(k.ad)}: belgeyi önizle">${ikon(IKON.goz)}Önizle</button>`;
 const fiyatEtiket = f => f ? ` <span class="niyet fiyat">${kacis(/^\d+$/.test(f) ? Number(f).toLocaleString('tr-TR') : f)}</span>` : '';
+// Referans yalnızca ekranda ve e-tabloda görünür, belgelere yazılmaz
+const referansYazi = k => k.referans ? `Referans ${kacis(k.referans)}<br>` : '';
 const niyetEtiket = n => `<span class="niyet ${niyetRenk(n)}">${kacis(n)}</span>`;
 const DILIM = 'Africa/Dakar';  // e-tablonun saat dilimiyle aynı olmalı
 const kucuk = s => s.toLocaleLowerCase('tr');
@@ -268,13 +271,14 @@ function kayitEkrani() {
     <label>Niyet<input name="niyet" required maxlength="140" autocomplete="off" placeholder="Seçin ya da yazın"></label>
     <div class="oneri">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
     <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Örn. 150 € (isteğe bağlı)"></label>
+    <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="Aracı olan kişi (isteğe bağlı)"></label>
     <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form></div><div><h2>Kayıtlar</h2>${herkesiGorur() ? `<div class="arac">${kiminSuz()}</div>` : ''}<div id="liste"></div></div></div>`;
   kiminBagla();
   const f = $('form', ana);
   let istek = yeniIstek(), son = '';
   $('.oneri').onclick = e => { if (e.target.type === 'button') f.niyet.value = e.target.textContent; };
   form(f, async v => {
-    const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat;
+    const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat + '\n' + v.referans;
     if (son && son !== icerik) istek = yeniIstek();
     son = icerik;
     al(await api('ekle', { ...v, istek }));
@@ -293,7 +297,7 @@ function kayitEkrani() {
 const yeniIstek = () => Date.now() + '-' + Math.random().toString(36).slice(2);
 function duzenle(k) {
   const d = $('#duzenle'), f = $('form', d);
-  f.ad.value = k.ad; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; $('.hata', f).textContent = '';
+  f.ad.value = k.ad; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || ''; $('.hata', f).textContent = '';
   $('button[type=button]', f).onclick = () => d.close();
   form(f, async v => { al(await api('duzenle', { ...v, no: k.no })); d.close(); });
   d.showModal();
@@ -364,7 +368,7 @@ function ciz() {
   document.querySelectorAll('.kimin button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === kimin));
   if (sayfa === 'Kayıt') {
     const g = guncel.filter(kiminde).reverse();
-    yaz(g.length ? '<ul>' + g.map(k => `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>Ekleyen ${kacis(k.ekleyen)}</small></div>
+    yaz(g.length ? '<ul>' + g.map(k => `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${referansYazi(k)}Ekleyen ${kacis(k.ekleyen)}</small></div>
         ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : ben.gorev !== 'Yönetici' && k.ekleyen !== ben.ad ? '<span class="etiket">Bekliyor</span>' : `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>`}</li>`).join('') + '</ul>'
       : `<p class="bos kart">${t && kimin === 'benim' ? 'Eklediğiniz bekleyen kayıt yok.' : t ? 'Bekleyen kayıt yok. Önceki günlerde kesilenler “Kesilenler” sayfasında.' : 'Henüz kayıt yok. İlk ismi formdan ekleyin.'}</p>`);
   } else if (sayfa === 'Kesim') {
@@ -386,7 +390,7 @@ function ciz() {
     }
     const gunAdi = g => !g ? 'Tarihi yok' : new Date(g + 'T12:00Z').toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
     yaz(gunler.size ? [...gunler].map(([g, l]) => `<h2>${gunAdi(g)}<span>${l.length} kurban</span></h2><ul>` + l.map(k => `<li class="kayit tamam"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span>
-      <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${k.saat ? `Saat ${k.saat.slice(11)}, kesen` : 'Kesen'} ${kacis(k.kesen || 'belirtilmemiş')}<br>Ekleyen ${kacis(k.ekleyen)}</small></div>
+      <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${k.saat ? `Saat ${k.saat.slice(11)}, kesen` : 'Kesen'} ${kacis(k.kesen || 'belirtilmemiş')}<br>${referansYazi(k)}Ekleyen ${kacis(k.ekleyen)}</small></div>
       ${pdfAlir() ? pdfDugme(k) : ''}${keser() ? `<div class="islem"><button class="sade" data-is="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''}>İşareti kaldır</button></div>` : ''}</li>`).join('') + '</ul>').join('')
       : `<p class="bos kart">${ara && hepsi.length ? 'Kesilenlerde bu isim yok.' : 'Önceki günlerden kesilen yok. Bugün kesilenler gün bitince buraya geçer.'}</p>`);
   }
