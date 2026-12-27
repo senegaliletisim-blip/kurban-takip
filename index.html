@@ -163,7 +163,8 @@ main{padding-top:28px}
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
 <label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label>
 <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label>
-<label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label><p class="hata" role="alert"></p>
+<label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label>
+<label>Dernek<select name="dernek"></select></label><p class="hata" role="alert"></p>
 <div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">Kaydet</button></div></form></dialog>
 <script>
 const $ = (s, k = document) => k.querySelector(s), ana = $('main');
@@ -184,8 +185,9 @@ const sahne = a => `<svg class="sahne" viewBox="0 0 1200 520" preserveAspectRati
 const niyetRenk = n => { const i = ben.niyetler.indexOf(n); return 'n' + (i < 0 ? 5 : i % 5); };
 const gozDugme = k => `<button class="goz" data-is="onizle" data-no="${k.no}" aria-label="${kacis(k.ad)}: belgeyi önizle">${ikon(IKON.goz)}Önizle</button>`;
 const fiyatEtiket = f => f ? ` <span class="niyet fiyat">${kacis(/^\d+$/.test(f) ? Number(f).toLocaleString('tr-TR') : f)}</span>` : '';
-// Referans yalnızca ekranda ve e-tabloda görünür, belgelere yazılmaz
-const referansYazi = k => k.referans ? `Referans ${kacis(k.referans)}<br>` : '';
+// Referans ve dernek yalnızca ekranda ve e-tabloda görünür, belgelere yazılmaz
+const referansYazi = k => (k.dernek ? `Dernek ${kacis(k.dernek)}<br>` : '') + (k.referans ? `Referans ${kacis(k.referans)}<br>` : '');
+const dernekSecenek = d => ['', ...new Set([...ben.dernekler, ...(d ? [d] : [])])].map(x => `<option value="${kacis(x)}" ${x === (d || '') ? 'selected' : ''}>${x ? kacis(x) : 'Yok'}</option>`).join('');
 const niyetEtiket = n => `<span class="niyet ${niyetRenk(n)}">${kacis(n)}</span>`;
 const DILIM = 'Africa/Dakar';  // e-tablonun saat dilimiyle aynı olmalı
 const kucuk = s => s.toLocaleLowerCase('tr');
@@ -238,7 +240,7 @@ function girisEkrani(mesaj) {
 }
 async function gir() {
   const r = await api('giris');
-  ben = r; liste = r.liste; depo.yaz(kod);
+  ben = r; ben.dernekler = r.dernekler || []; liste = r.liste; depo.yaz(kod);
   $('.kim span').textContent = r.ad;
   const a = $('.kim a'); a.hidden = !r.tablo; if (r.tablo) a.href = r.tablo;
   $('.ust').hidden = false;
@@ -272,13 +274,14 @@ function kayitEkrani() {
     <div class="oneri">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
     <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Örn. 150 € (isteğe bağlı)"></label>
     <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="Aracı olan kişi (isteğe bağlı)"></label>
+    ${ben.dernekler.length ? `<label>Dernek<select name="dernek">${dernekSecenek('')}</select></label>` : ''}
     <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form></div><div><h2>Kayıtlar</h2>${herkesiGorur() ? `<div class="arac">${kiminSuz()}</div>` : ''}<div id="liste"></div></div></div>`;
   kiminBagla();
   const f = $('form', ana);
   let istek = yeniIstek(), son = '';
   $('.oneri').onclick = e => { if (e.target.type === 'button') f.niyet.value = e.target.textContent; };
   form(f, async v => {
-    const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat + '\n' + v.referans;
+    const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat + '\n' + v.referans + '\n' + v.dernek;
     if (son && son !== icerik) istek = yeniIstek();
     son = icerik;
     al(await api('ekle', { ...v, istek }));
@@ -297,7 +300,8 @@ function kayitEkrani() {
 const yeniIstek = () => Date.now() + '-' + Math.random().toString(36).slice(2);
 function duzenle(k) {
   const d = $('#duzenle'), f = $('form', d);
-  f.ad.value = k.ad; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || ''; $('.hata', f).textContent = '';
+  f.ad.value = k.ad; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || '';
+  f.dernek.innerHTML = dernekSecenek(k.dernek); f.dernek.parentNode.hidden = !ben.dernekler.length && !k.dernek; $('.hata', f).textContent = '';
   $('button[type=button]', f).onclick = () => d.close();
   form(f, async v => { al(await api('duzenle', { ...v, no: k.no })); d.close(); });
   d.showModal();
@@ -397,10 +401,29 @@ function ciz() {
 }
 const pdfDugme = k => `<button class="pdf" data-no="${k.no}" aria-label="${kacis(k.ad)}: PDF indir">${ikon(IKON.pdf)}PDF<br>indir</button>`;
 
+function dernekBolumu() {
+  const f = $('#dernekForm'), kutu = $('#dernekler');
+  const goster = d => {
+    ben.dernekler = d;
+    if (kutu.isConnected) kutu.innerHTML = d.length ? '<ul>' + d.map((x, i) => `<li class="kisi"><div class="bilgi"><b>${kacis(x)}</b></div><div class="islem"><button class="sade sil" data-i="${i}">Sil</button></div></li>`).join('') + '</ul>'
+      : '<p class="bos kart">Henüz dernek yok. Yazdıklarınız kayıt sayfasında seçenek olarak çıkar.</p>';
+  };
+  goster(ben.dernekler);
+  form(f, async v => { goster(await api('dernekEkle', v)); f.reset(); });
+  kutu.onclick = async e => {
+    const b = e.target.closest('button'), ad = b && ben.dernekler[b.dataset.i];
+    if (ad && await sor(`${ad} listeden silinsin mi? Bu dernekle girilmiş kayıtlar değişmez.`, 'Derneği sil')) {
+      try { goster(await api('dernekSil', { ad })); } catch (x) { uyar(x); }
+    }
+  };
+}
 async function kisiEkrani() {
   ana.innerHTML = `<h1>Kişiler</h1><form class="kart"><label>Ad<input name="ad" required maxlength="60" autocomplete="off"></label>
     <label>Görev<select name="gorev"><option value="Kayıt">Kayıt: isim ve niyet girer</option><option value="Sorumlu">Sorumlu: herkesi görür, kendi eklediğini değiştirir</option><option value="Kesim">Kesim: kesildi işaretler, PDF indirir</option><option value="Yönetici">Yönetici: hepsini yapar</option></select></label>
-    <p class="hata" role="alert"></p><button class="ana">Kişiyi ekle</button></form><h2>Kayıtlı kişiler</h2><div id="kisiler"><p class="bos kart">Yükleniyor</p></div>`;
+    <p class="hata" role="alert"></p><button class="ana">Kişiyi ekle</button></form><h2>Kayıtlı kişiler</h2><div id="kisiler"><p class="bos kart">Yükleniyor</p></div>
+    <h2>Dernekler</h2><form class="kart" id="dernekForm"><label>Dernek adı<input name="ad" required maxlength="80" autocomplete="off"></label>
+    <p class="hata" role="alert"></p><button class="ana">Derneği ekle</button></form><div id="dernekler"></div>`;
+  dernekBolumu();
   const f = $('form', ana), kutu = $('#kisiler');
   let r;
   const goster = y => {
