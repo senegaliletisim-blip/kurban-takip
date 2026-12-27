@@ -123,7 +123,7 @@ dialog p{margin:0 0 20px;font-size:19px;overflow-wrap:anywhere}
 .belgeler fieldset{display:grid;gap:12px;min-width:0;margin:0;padding:14px;border:1.5px solid #ddd3c6;border-radius:16px}
 .belgeler legend{padding:0 6px;font-weight:600;overflow-wrap:anywhere}
 .belgeler textarea{width:100%;min-height:104px;padding:12px 15px;border:1.5px solid #a99f92;border-radius:14px;font:inherit;font-weight:400;font-size:18px;resize:vertical}
-#pdfAc{width:100%;margin-top:14px}
+#pdfAc{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px}
 .goz{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 9px;margin-top:8px;border-radius:12px;font-size:16px;font-weight:500;background:#fff}
 .goz .ik{width:20px;height:20px}
 .goz+small{margin-top:7px}
@@ -172,20 +172,21 @@ main{padding-top:28px}
 <dialog id="belge"><h2>PDF hazır</h2><p></p><button class="ana" data-b="indir">Telefona indir</button><button data-b="paylas"></button><button class="sade" data-b="kapat">Kapat</button></dialog>
 <dialog id="aylik"><form><h2>Aylık PDF</h2><label>Ay<select name="ay"></select></label><label>Kimin kayıtları<select name="kimin"><option value="benim">Benim eklediklerim</option><option value="hepsi">Hepsi</option></select></label>
 <p></p><p class="hata" role="alert"></p><div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">PDF al</button></div></form></dialog>
+<datalist id="fiyatlar"></datalist>
 <dialog id="pdfEkle"><form><h2>PDF’den ekle</h2><label>Dernek<select name="dernek" required></select></label>
 <label>PDF dosyaları<input type="file" accept="application/pdf,.pdf" multiple></label><p class="durumu" role="status"></p><div class="belgeler"></div><p class="hata" role="alert"></p>
 <div class="dugmeler"><button type="button" data-p="kapat">Vazgeç</button><button class="ana">Listeye ekle</button></div></form></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
 <label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label>
-<label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label>
 <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label>
+<label>Fiyat<input name="fiyat" list="fiyatlar" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label>
 <label>Dernek<select name="dernek"></select></label><p class="hata" role="alert"></p>
 <div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">Kaydet</button></div></form></dialog>
 <script>
 const $ = (s, k = document) => k.querySelector(s), ana = $('main');
 const kacis = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ikon = d => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kesilenler': 'M20 6L9 17l-5-5', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
+const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kesilenler': 'M20 6L9 17l-5-5', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', yukle: 'M12 16V4M7 9l5-5 5 5M5 20h14', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
 // Bayram sabahı manzarası; "a" aynı sayfadaki iki çizimin renk tanımlarını ayırır
 const yildiz = [[60,40],[150,95],[245,30],[330,70],[455,36],[540,100],[660,28],[1010,50],[1090,120],[1170,38],[905,96],[760,72]];
 const koyun = (x, y, o, yon = 1) => `<g transform="translate(${x} ${y}) scale(${o * yon} ${o})"><path d="M-26 8v26M-14 10v25M14 10v25M25 8v26" stroke="#2b2320" stroke-width="6" stroke-linecap="round"/><path d="M-38 0c-8-12 2-24 13-22 4-11 19-13 26-5 9-7 23-3 25 7 12 0 17 14 9 22 2 12-13 18-22 12-8 8-22 7-28 0-11 5-24-2-23-14z" fill="#e9d6c0"/><path d="M-37 3c3 11 14 15 22 10 7 7 20 8 28 0 9 6 22 1 22-10 3-3 4-7 3-11-8 9-20 10-28 5-9 6-21 6-29 0-7 6-14 7-18 6z" fill="#c9a98d"/><path d="M34-26c8-6 20-2 24 7l5 10c2 5-3 9-8 8l-13-3c-9-2-13-16-8-22z" fill="#3a2d28"/><path d="M38-25c-12-8-20 6-11 12 7 4 13-3 8-8" fill="none" stroke="#f3b75f" stroke-width="5" stroke-linecap="round"/></g>`;
@@ -199,6 +200,8 @@ const sahne = a => `<svg class="sahne" viewBox="0 0 1200 520" preserveAspectRati
   ${a === 'k' ? koyun(548, 460, .68) + koyun(610, 470, .45, -1) + koyun(502, 474, .4) : koyun(500, 452, .95) + koyun(586, 462, .62, -1) + koyun(428, 466, .55)}</svg>`;
 const niyetRenk = n => { const i = ben.niyetler.indexOf(n); return 'n' + (i < 0 ? 5 : i % 5); };
 const gozDugme = k => `<button class="goz" data-is="onizle" data-no="${k.no}" aria-label="${kacis(k.ad)}: belgeyi önizle">${ikon(IKON.goz)}Önizle</button>`;
+// Aynı para birimi aynı renkte
+const fiyatRenk = f => 'n' + [/TL|₺/i, /DOL|USD|\$/i, /./, /EUR|€/i, /CFA/i].findIndex((d, i) => i !== 2 && d.test(f)).toString().replace('-1', '5');
 const fiyatEtiket = f => f ? ` <span class="niyet fiyat">${kacis(/^\d+$/.test(f) ? Number(f).toLocaleString('tr-TR') : f)}</span>` : '';
 // Referans ve dernek yalnızca ekranda ve e-tabloda görünür, belgelere yazılmaz
 const referansYazi = k => (k.dernek ? `Dernek ${kacis(k.dernek)}<br>` : '') + (k.referans && k.referans !== k.dernek ? `Referans ${kacis(k.referans)}<br>` : '');
@@ -260,7 +263,9 @@ function girisEkrani(mesaj) {
 }
 async function gir() {
   const r = await api('giris');
-  ben = r; ben.dernekler = r.dernekler || []; liste = r.liste; depo.yaz(kod);
+  ben = r; ben.dernekler = r.dernekler || []; ben.fiyatlar = r.fiyatlar || [];
+  $('#fiyatlar').innerHTML = ben.fiyatlar.map(x => `<option value="${kacis(x)}">`).join('');
+  liste = r.liste; depo.yaz(kod);
   $('.kim span').textContent = r.ad;
   const a = $('.kim a'); a.hidden = !r.tablo; if (r.tablo) a.href = r.tablo;
   $('.ust').hidden = false;
@@ -291,19 +296,18 @@ function kayitEkrani() {
   ana.innerHTML = `<div class="iki"><div><h1>Yeni kayıt</h1><form class="kart">
     <label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off" placeholder="Örn. Ahmet Yılmaz"></label>
     <label>Niyet<input name="niyet" required maxlength="140" autocomplete="off" placeholder="Seçin ya da yazın"></label>
-    <div class="oneri">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
-    <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Örn. 150 € (isteğe bağlı)"></label>
+    <div class="oneri" data-alan="niyet">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
     <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="Aracı olan kişi (isteğe bağlı)"></label>
-    ${ben.dernekler.length ? `<label>Dernek<select name="dernek">${dernekSecenek('')}</select></label>` : ''}
-    <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form><button id="pdfAc">${ikon(IKON.pdf)}Derneğin PDF’inden ekle</button></div><div><h2>Kayıtlar</h2>${herkesiGorur() ? `<div class="arac">${kiminSuz()}</div>` : ''}<div id="liste"></div></div></div>`;
+    <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Seçin ya da yazın (isteğe bağlı)"></label>
+    ${ben.fiyatlar.length ? `<div class="oneri" data-alan="fiyat">${ben.fiyatlar.map(x => `<button type="button" class="${fiyatRenk(x)}">${kacis(x)}</button>`).join('')}</div>` : ''}
+    <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form><button id="pdfAc">${ikon(IKON.yukle)}Derneğin PDF’inden ekle</button></div><div><h2>Kayıtlar</h2>${herkesiGorur() ? `<div class="arac">${kiminSuz()}</div>` : ''}<div id="liste"></div></div></div>`;
   kiminBagla();
   $('#pdfAc').onclick = pdfEkleAc;
   const f = $('form', ana);
-  if (f.dernek) dernekReferans(f.dernek, () => [f.referans]);
   let istek = yeniIstek(), son = '';
-  $('.oneri').onclick = e => { if (e.target.type === 'button') f.niyet.value = e.target.textContent; };
+  for (const o of f.querySelectorAll('.oneri')) o.onclick = e => { if (e.target.type === 'button') f[o.dataset.alan].value = e.target.textContent; };
   form(f, async v => {
-    const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat + '\n' + v.referans + '\n' + v.dernek;
+    const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat + '\n' + v.referans;
     if (son && son !== icerik) istek = yeniIstek();
     son = icerik;
     al(await api('ekle', { ...v, istek }));
@@ -367,7 +371,7 @@ function pdfEkleAc() {
   const kart = (dosyaAd, pdf, r) => {
     const k = document.createElement('fieldset');
     k.innerHTML = `<legend>${kacis(dosyaAd)}</legend><p class="hata not"></p><label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off"></label><label>Niyet<textarea name="niyet" required maxlength="300"></textarea></label>
-      <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label><label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label><button type="button" class="sade sil" data-p="cikar">Bu PDF’i çıkar</button>`;
+      <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label><label>Fiyat<input name="fiyat" list="fiyatlar" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label><button type="button" class="sade sil" data-p="cikar">Bu PDF’i çıkar</button>`;
     const al = n => $(`[name=${n}]`, k), not = $('.not', k);
     al('ad').value = r.ad; al('niyet').value = r.niyet; al('referans').value = f.dernek.value;
     const bak = () => {
@@ -400,7 +404,7 @@ const yeniIstek = () => Date.now() + '-' + Math.random().toString(36).slice(2);
 function duzenle(k) {
   const d = $('#duzenle'), f = $('form', d);
   f.ad.value = k.ad; f.niyet.maxLength = k.belge ? 300 : 140; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || '';
-  f.dernek.innerHTML = dernekSecenek(k.dernek); f.dernek.parentNode.hidden = !ben.dernekler.length && !k.dernek;
+  f.dernek.innerHTML = dernekSecenek(k.dernek); f.dernek.parentNode.hidden = !k.dernek;
   dernekReferans(f.dernek, () => [f.referans]); $('.hata', f).textContent = '';
   $('button[type=button]', f).onclick = () => d.close();
   form(f, async v => { al(await api('duzenle', { ...v, no: k.no })); d.close(); });
