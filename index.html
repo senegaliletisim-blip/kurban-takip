@@ -111,7 +111,19 @@ dialog::backdrop{background:#0c1c2bb3}
 dialog p{margin:0 0 20px;font-size:19px;overflow-wrap:anywhere}
 #onizle{width:min(780px,calc(100vw - 24px));padding:16px;background:#e9e1d6}
 .kagit{background:#fff;border-radius:6px;box-shadow:0 2px 14px #0003;margin-bottom:16px;overflow:hidden}
-.kagit svg{width:100%;height:auto}
+.kagit svg,.kagit img{display:block;width:100%;height:auto}
+.kagit p{margin:0;padding:60px 20px;text-align:center}
+#pdfEkle{width:min(560px,calc(100vw - 24px));padding:20px}
+#pdfEkle h2,#pdfEkle p{margin:0}
+#pdfEkle p{font-size:17px}
+#pdfEkle input[type=file]{padding:9px;color:transparent}
+#pdfEkle input::file-selector-button{min-height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--gece);color:#fff;font:inherit;font-weight:500}
+.belgeler{display:grid;gap:14px}
+.belgeler:empty{display:none}
+.belgeler fieldset{display:grid;gap:12px;min-width:0;margin:0;padding:14px;border:1.5px solid #ddd3c6;border-radius:16px}
+.belgeler legend{padding:0 6px;font-weight:600;overflow-wrap:anywhere}
+.belgeler textarea{width:100%;min-height:104px;padding:12px 15px;border:1.5px solid #a99f92;border-radius:14px;font:inherit;font-weight:400;font-size:18px;resize:vertical}
+#pdfAc{width:100%;margin-top:14px}
 .goz{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 9px;margin-top:8px;border-radius:12px;font-size:16px;font-weight:500;background:#fff}
 .goz .ik{width:20px;height:20px}
 .goz+small{margin-top:7px}
@@ -160,6 +172,9 @@ main{padding-top:28px}
 <dialog id="belge"><h2>PDF hazır</h2><p></p><button class="ana" data-b="indir">Telefona indir</button><button data-b="paylas"></button><button class="sade" data-b="kapat">Kapat</button></dialog>
 <dialog id="aylik"><form><h2>Aylık PDF</h2><label>Ay<select name="ay"></select></label><label>Kimin kayıtları<select name="kimin"><option value="benim">Benim eklediklerim</option><option value="hepsi">Hepsi</option></select></label>
 <p></p><p class="hata" role="alert"></p><div class="dugmeler"><button type="button">Vazgeç</button><button class="ana">PDF al</button></div></form></dialog>
+<dialog id="pdfEkle"><form><h2>PDF’den ekle</h2><label>Dernek<select name="dernek" required></select></label>
+<label>PDF dosyaları<input type="file" accept="application/pdf,.pdf" multiple></label><p class="durumu" role="status"></p><div class="belgeler"></div><p class="hata" role="alert"></p>
+<div class="dugmeler"><button type="button" data-p="kapat">Vazgeç</button><button class="ana">Listeye ekle</button></div></form></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
 <label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label>
 <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label>
@@ -186,7 +201,12 @@ const niyetRenk = n => { const i = ben.niyetler.indexOf(n); return 'n' + (i < 0 
 const gozDugme = k => `<button class="goz" data-is="onizle" data-no="${k.no}" aria-label="${kacis(k.ad)}: belgeyi önizle">${ikon(IKON.goz)}Önizle</button>`;
 const fiyatEtiket = f => f ? ` <span class="niyet fiyat">${kacis(/^\d+$/.test(f) ? Number(f).toLocaleString('tr-TR') : f)}</span>` : '';
 // Referans ve dernek yalnızca ekranda ve e-tabloda görünür, belgelere yazılmaz
-const referansYazi = k => (k.dernek ? `Dernek ${kacis(k.dernek)}<br>` : '') + (k.referans ? `Referans ${kacis(k.referans)}<br>` : '');
+const referansYazi = k => (k.dernek ? `Dernek ${kacis(k.dernek)}<br>` : '') + (k.referans && k.referans !== k.dernek ? `Referans ${kacis(k.referans)}<br>` : '');
+// Dernek seçilince adı Referans'a da yazılır; elle yazılmış başka bir referansa dokunulmaz
+function dernekReferans(secim, kutular) {
+  let eski = secim.value;
+  secim.onchange = () => { for (const r of kutular()) if (!r.value.trim() || r.value === eski) r.value = secim.value; eski = secim.value; };
+}
 const dernekSecenek = d => ['', ...new Set([...ben.dernekler, ...(d ? [d] : [])])].map(x => `<option value="${kacis(x)}" ${x === (d || '') ? 'selected' : ''}>${x ? kacis(x) : 'Yok'}</option>`).join('');
 const niyetEtiket = n => `<span class="niyet ${niyetRenk(n)}">${kacis(n)}</span>`;
 const DILIM = 'Africa/Dakar';  // e-tablonun saat dilimiyle aynı olmalı
@@ -198,8 +218,8 @@ const depo = {  // bazı telefonlar çerçeve içinde depolamayı kapatır; o za
 let kod = '', ben = null, sayfa = '', liste = [], suzgec = 'hepsi', kimin = 'hepsi', yeniKesilen = new Set(), bekleyen = new Set(), surum = 0;
 
 const SUNUCU = 'https://script.google.com/macros/s/AKfycbx_0gt3edEF4lgBneCrTE6so-8HlJ_uoIUzi9XZLgerCONYUaJccrtFkutYjnO4muw/exec';
-async function api(islem, veri) {
-  const kesici = new AbortController(), sure = setTimeout(() => kesici.abort(), 30000);
+async function api(islem, veri, bekle = 30000) {
+  const kesici = new AbortController(), sure = setTimeout(() => kesici.abort(), bekle);
   let r;
   try {
     // Düz metin gönderilir: Google'ın sunucusu ön izin (CORS preflight) isteğini yanıtlamaz
@@ -250,7 +270,7 @@ async function gir() {
   $('nav>div').innerHTML = s.map(x => `<button data-s="${x}">${ikon(IKON[x])}${x}</button>`).join('');
   ac(s[0]);
 }
-function cik() { ben = null; kod = ''; liste = []; depo.yaz(''); girisEkrani(); }
+function cik() { gelen.clear(); ben = null; kod = ''; liste = []; depo.yaz(''); girisEkrani(); }
 $('#cikis').onclick = cik;
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b) ac(b.dataset.s); };
 function ac(s) {
@@ -275,9 +295,11 @@ function kayitEkrani() {
     <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Örn. 150 € (isteğe bağlı)"></label>
     <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="Aracı olan kişi (isteğe bağlı)"></label>
     ${ben.dernekler.length ? `<label>Dernek<select name="dernek">${dernekSecenek('')}</select></label>` : ''}
-    <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form></div><div><h2>Kayıtlar</h2>${herkesiGorur() ? `<div class="arac">${kiminSuz()}</div>` : ''}<div id="liste"></div></div></div>`;
+    <p class="hata" role="alert"></p><button class="ana">Listeye ekle</button></form><button id="pdfAc">${ikon(IKON.pdf)}Derneğin PDF’inden ekle</button></div><div><h2>Kayıtlar</h2>${herkesiGorur() ? `<div class="arac">${kiminSuz()}</div>` : ''}<div id="liste"></div></div></div>`;
   kiminBagla();
+  $('#pdfAc').onclick = pdfEkleAc;
   const f = $('form', ana);
+  if (f.dernek) dernekReferans(f.dernek, () => [f.referans]);
   let istek = yeniIstek(), son = '';
   $('.oneri').onclick = e => { if (e.target.type === 'button') f.niyet.value = e.target.textContent; };
   form(f, async v => {
@@ -297,11 +319,89 @@ function kayitEkrani() {
     }
   };
 }
+// --- Derneğin PDF'inden ekleme ---
+// Belgede "VESİLESİ İLE" yazısından sonra "İSİM - NİYET" gelir. Çizgi yoksa tahmin edilmez, kişi ayırır.
+function belgeAyir(metin) {
+  const s = metin.replace(/\ufeff/g, '').split(/[\r\n\f\v]+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(x => x && !/^_+$/.test(x));
+  const isaret = x => /^VES[Iİ]LES[Iİ] [Iİ]LE$/i.test(x), yer = s.findIndex(isaret), ayrac = /\s[-–—]\s?|\s?[-–—]\s/;
+  let govde = yer < 0 ? s : s.slice(yer + 1);
+  if (yer < 0) { const i = govde.findIndex(x => ayrac.test(x) || /^[-–—]/.test(x)); if (i >= 0) govde = govde.slice(/^[-–—]/.test(govde[i]) && i ? i - 1 : i); }
+  const m = govde.join(' '), a = ayrac.exec(m);
+  return { ad: a ? m.slice(0, a.index).trim() : '', niyet: (a ? m.slice(a.index + a[0].length) : m).trim(),
+    not: s.filter(isaret).length > 1 ? 'Bu PDF’te birden fazla kişi var gibi. Her kişiyi ayrı PDF olarak yükleyin.' : !m ? 'Yazı okunamadı, elle doldurun.' : !a ? 'İsim ayrılamadı. İsmi üst kutuya taşıyın.' : '' };
+}
+const base64 = b => new Promise((ok, no) => { const o = new FileReader(); o.onload = () => ok(o.result.slice(o.result.indexOf(',') + 1)); o.onerror = () => no(Error('Dosya açılamadı.')); o.readAsDataURL(b); });
+function pdfEkleAc() {
+  if (!ben.dernekler.length) return uyar(Error(ben.gorev === 'Yönetici' ? 'Önce Kişiler sayfasının altından dernek ekleyin.' : 'Henüz dernek eklenmemiş. Yöneticiden dernek eklemesini isteyin.'));
+  const d = $('#pdfEkle'), f = $('form', d), kutu = $('.belgeler', d), durum = $('.durumu', d), hata = $('.hata', d), ana = $('.ana', d), dosya = $('[type=file]', d);
+  let mesgul = false, kapandi = false;
+  f.reset(); kutu.innerHTML = hata.textContent = '';
+  f.dernek.innerHTML = '<option value="">Seçin</option>' + ben.dernekler.map(x => `<option>${kacis(x)}</option>`).join('');
+  dernekReferans(f.dernek, () => kutu.querySelectorAll('[name=referans]'));
+  const guncelle = m => { const n = kutu.children.length; durum.textContent = m || (n ? 'Okunan isim ve niyeti belgeyle karşılaştırın.' : ''); ana.disabled = mesgul || !n; ana.textContent = n > 1 ? `${n} kurbanı ekle` : 'Listeye ekle'; dosya.disabled = mesgul; };
+  guncelle();
+  d.onclose = () => { kapandi = true; kutu.innerHTML = ''; };
+  $('[data-p=kapat]', d).onclick = () => d.close();
+  kutu.onclick = e => { if (e.target.dataset.p === 'cikar' && !mesgul) { e.target.closest('fieldset').remove(); guncelle(); } };
+  dosya.onchange = async () => {
+    const sirada = [...dosya.files], toplam = sirada.length; let biten = 0;
+    dosya.value = ''; hata.textContent = '';
+    if (!toplam) return;
+    if (toplam + kutu.children.length > 10) { hata.textContent = 'Bir seferde en fazla 10 PDF seçin.'; return; }
+    mesgul = true;
+    const say = () => guncelle(`PDF okunuyor: ${biten} / ${toplam}`); say();
+    const oku = async () => {
+      for (let x; !kapandi && (x = sirada.shift());) {
+        try {
+          if (x.size > 8 * 1024 * 1024) throw Error('PDF en fazla 8 MB olabilir.');
+          const pdf = await base64(x); let r;
+          try { r = belgeAyir((await api('pdfOku', { pdf }, 90000)).metin); } catch (h) { if (/PDF değil|okunamadı/.test(h.message)) throw h; r = { ad: '', niyet: '', not: h.message + ' İsterseniz elle doldurun.' }; }
+          if (!kapandi) kart(x.name, pdf, r);
+        } catch (h) { hata.textContent += (hata.textContent ? ' ' : '') + x.name + ': ' + h.message; }
+        biten++; if (!kapandi) say();
+      }
+    };
+    await Promise.all([oku(), oku(), oku()]);
+    mesgul = false; if (!kapandi) guncelle();
+  };
+  const kart = (dosyaAd, pdf, r) => {
+    const k = document.createElement('fieldset');
+    k.innerHTML = `<legend>${kacis(dosyaAd)}</legend><p class="hata not"></p><label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off"></label><label>Niyet<textarea name="niyet" required maxlength="300"></textarea></label>
+      <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label><label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label><button type="button" class="sade sil" data-p="cikar">Bu PDF’i çıkar</button>`;
+    const al = n => $(`[name=${n}]`, k), not = $('.not', k);
+    al('ad').value = r.ad; al('niyet').value = r.niyet; al('referans').value = f.dernek.value;
+    const bak = () => {
+      const ad = kucuk(al('ad').value.trim()), uzun = al('niyet').value.length > 300;
+      not.textContent = [r.not, ad && liste.some(x => !x.kesildi && kucuk(x.ad) === ad) ? 'Bu isim zaten bekleyenler arasında.' : '', uzun ? 'Niyet 300 harften uzun, kısaltın.' : ''].filter(Boolean).join(' ');
+      not.hidden = !not.textContent;
+    };
+    k.oninput = () => { if (al('ad').value.trim() && al('niyet').value.trim()) r.not = /birden fazla/.test(r.not) ? r.not : ''; bak(); };
+    bak();
+    k.gonder = (istek => () => api('ekle', { pdf, istek, dernek: f.dernek.value, ad: al('ad').value, niyet: al('niyet').value, fiyat: al('fiyat').value, referans: al('referans').value }, 90000))(yeniIstek());
+    kutu.append(k);
+  };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (mesgul) return;
+    mesgul = true; hata.textContent = '';
+    const kartlar = [...kutu.children]; let i = 0;
+    // Eklenen kart listeden çıkar; biri takılırsa kalanlar yeniden gönderilebilir
+    for (const k of kartlar) {
+      if (kapandi) break;
+      guncelle(`Ekleniyor: ${++i} / ${kartlar.length}`);
+      try { al(await k.gonder()); k.remove(); } catch (x) { hata.textContent = `${$('[name=ad]', k).value}: ${x.message}`; break; }
+    }
+    mesgul = false; guncelle();
+    if (!kutu.children.length && !hata.textContent) d.close();
+  };
+  d.showModal();
+}
 const yeniIstek = () => Date.now() + '-' + Math.random().toString(36).slice(2);
 function duzenle(k) {
   const d = $('#duzenle'), f = $('form', d);
-  f.ad.value = k.ad; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || '';
-  f.dernek.innerHTML = dernekSecenek(k.dernek); f.dernek.parentNode.hidden = !ben.dernekler.length && !k.dernek; $('.hata', f).textContent = '';
+  f.ad.value = k.ad; f.niyet.maxLength = k.belge ? 300 : 140; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || '';
+  f.dernek.innerHTML = dernekSecenek(k.dernek); f.dernek.parentNode.hidden = !ben.dernekler.length && !k.dernek;
+  dernekReferans(f.dernek, () => [f.referans]); $('.hata', f).textContent = '';
   $('button[type=button]', f).onclick = () => d.close();
   form(f, async v => { al(await api('duzenle', { ...v, no: k.no })); d.close(); });
   d.showModal();
@@ -399,7 +499,7 @@ function ciz() {
       : `<p class="bos kart">${ara && hepsi.length ? 'Kesilenlerde bu isim yok.' : 'Önceki günlerden kesilen yok. Bugün kesilenler gün bitince buraya geçer.'}</p>`);
   }
 }
-const pdfDugme = k => `<button class="pdf" data-no="${k.no}" aria-label="${kacis(k.ad)}: PDF indir">${ikon(IKON.pdf)}PDF<br>indir</button>`;
+const pdfDugme = k => `<button class="pdf" data-no="${k.no}" ${inen.has(k.no) ? 'disabled' : ''} aria-label="${kacis(k.ad)}: PDF indir">${ikon(IKON.pdf)}${inen.has(k.no) ? 'Bekleyin' : 'PDF<br>indir'}</button>`;
 
 function dernekBolumu() {
   const f = $('#dernekForm'), kutu = $('#dernekler');
@@ -681,10 +781,38 @@ async function aylikPdf(ay, kayitlar, hepsi, kim, baslik) {
     ...kaynak.values()
   ], baslik);
 }
+// Dernekten gelen kurbanda bizim belgemiz değil, derneğin yüklenen kendi belgesi gösterilir ve iner
+const inen = new Set(), gelen = new Map();
+async function dernekBelgesi(k, resim) {
+  const a = k.no + (resim ? 'r' : 'p');
+  if (!gelen.has(a)) {
+    const r = await api('belge', { no: k.no, resim }, 90000);
+    if (!r.icerik) return null;
+    gelen.set(a, new Blob([Uint8Array.from(atob(r.icerik), c => c.charCodeAt(0))], { type: resim ? r.tur : 'application/pdf' }));
+  }
+  return gelen.get(a);
+}
+let sonOnizle = 0;
+async function dernekOnizle(k, d) {
+  const s = ++sonOnizle, kagit = $('.kagit', d);
+  kagit.innerHTML = '<p>Belge yükleniyor</p>';
+  let b = null, m = 'Önizleme hazır değil. Biraz sonra tekrar deneyin.';
+  try { b = await dernekBelgesi(k, true); } catch (x) { m = x.message; }
+  if (s !== sonOnizle) return;
+  if (!b) return kagit.innerHTML = `<p>${kacis(m)}</p>`;
+  const i = new Image(); i.alt = `${k.ad} belgesi`; i.src = URL.createObjectURL(b); i.onload = () => URL.revokeObjectURL(i.src);
+  kagit.replaceChildren(i);
+}
 // Dosya kurban sahibinin adıyla iner ve paylaşılır
 // Önizleme PDF ile aynı yerleşimi kullanır, PDF açamayan telefonda da görünür
 function onizle(k, indirilir) {
-  const { satir, sus } = yerlesim(k), d = $('#onizle');
+  const d = $('#onizle');
+  $('[data-o=indir]', d).hidden = !indirilir;
+  d.onclick = e => { const o = e.target.dataset.o; if (o || e.target === d) d.close(); if (o === 'indir') pdfVer(k); };
+  d.showModal();
+  if (k.belge) return dernekOnizle(k, d);
+  sonOnizle++;
+  const { satir, sus } = yerlesim(k);
   const yazi = satir.map(({ m, y, b, t }) => {
     const h = uydur(m, y);
     if (h === null) return `<text x="421" y="${t}" text-anchor="middle" style="font:${kacis(CSS_YAZI[y].replace('100px', b + 'px'))}">${kacis(m)}</text>`;
@@ -694,9 +822,6 @@ function onizle(k, indirilir) {
   }).join('');
   $('.kagit', d).innerHTML = `<svg viewBox="0 0 842 595" role="img" aria-label="${kacis(satir.map(x => x.m).join(' '))}">${yazi}${sus.map(([yollar, t]) => `<g transform="translate(421 ${t.toFixed(2)})">${
     yollar.map(([r, yol]) => `<path d="${yol}" ${r === 'cizgi' ? 'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"' : `fill="${r ? '#fff' : '#000'}"`}/>`).join('')}</g>`).join('')}</svg>`;
-  $('[data-o=indir]', d).hidden = !indirilir;
-  d.onclick = e => { const o = e.target.dataset.o; if (o || e.target === d) d.close(); if (o === 'indir') pdfVer(k); };
-  d.showModal();
 }
 function kaydet(blob, ad) {
   const a = document.createElement('a'), u = URL.createObjectURL(blob);
@@ -706,9 +831,12 @@ function kaydet(blob, ad) {
 }
 // Telefonda PDF doğrudan verilirse yalnızca açılıyor. Belge önce hazırlanır, sonra kaydet/paylaş sorulur:
 // paylaşma menüsü ancak yeni bir dokunuşla açılabilir.
-const pdfVer = async k => { try { await pdfIndir(k); } catch { uyar(Error('PDF hazırlanamadı. Tekrar deneyin.')); } };
+const pdfVer = async k => { try { await pdfIndir(k); } catch (x) { uyar(k.belge ? x : Error('PDF hazırlanamadı. Tekrar deneyin.')); } };
 async function pdfIndir(k) {
-  teslim(await pdfYap(k), dosyaAdi(k));
+  if (!k.belge) return teslim(await pdfYap(k), dosyaAdi(k));
+  if (inen.has(k.no)) return;
+  inen.add(k.no); ciz();
+  try { teslim(await dernekBelgesi(k), dosyaAdi(k)); } finally { inen.delete(k.no); if (ben) ciz(); }
 }
 function teslim(blob, ad) {
   if (!matchMedia('(pointer: coarse)').matches) return kaydet(blob, ad);
