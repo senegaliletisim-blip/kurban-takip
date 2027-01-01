@@ -122,7 +122,10 @@ dialog p{margin:0 0 20px;font-size:19px;overflow-wrap:anywhere}
 .belgeler:empty{display:none}
 .belgeler fieldset{display:grid;gap:12px;min-width:0;margin:0;padding:14px;border:1.5px solid #ddd3c6;border-radius:16px}
 .belgeler legend{padding:0 6px;font-weight:600;overflow-wrap:anywhere}
-.belgeler textarea{width:100%;min-height:104px;padding:12px 15px;border:1.5px solid #a99f92;border-radius:14px;font:inherit;font-weight:400;font-size:18px;resize:vertical}
+textarea{display:block;width:100%;min-height:104px;padding:12px 15px;border:1.5px solid #a99f92;border-radius:14px;font:inherit;font-weight:400;font-size:18px;resize:vertical}
+textarea.uzar{min-height:54px;overflow:hidden;resize:none}
+textarea:focus{border-color:var(--gece)}
+textarea::placeholder{color:#7c7a76}
 #pdfAc{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px}
 .goz{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 9px;margin-top:8px;border-radius:12px;font-size:16px;font-weight:500;background:#fff}
 .goz .ik{width:20px;height:20px}
@@ -177,7 +180,7 @@ main{padding-top:28px}
 <label>PDF dosyaları<input type="file" accept="application/pdf,.pdf" multiple></label><p class="durumu" role="status"></p><div class="belgeler"></div><p class="hata" role="alert"></p>
 <div class="dugmeler"><button type="button" data-p="kapat">Vazgeç</button><button class="ana">Listeye ekle</button></div></form></dialog>
 <dialog id="duzenle"><form><label>Kimin adına<input name="ad" maxlength="80" required autocomplete="off"></label>
-<label>Niyet<input name="niyet" maxlength="140" required autocomplete="off"></label>
+<label>Niyet<textarea name="niyet" class="uzar" rows="1" required autocomplete="off"></textarea></label>
 <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label>
 <label>Fiyat<input name="fiyat" list="fiyatlar" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label>
 <label>Dernek<select name="dernek"></select></label><p class="hata" role="alert"></p>
@@ -295,7 +298,7 @@ const kiminde = k => !herkesiGorur() || kimin === 'hepsi' || k.ekleyen === ben.a
 function kayitEkrani() {
   ana.innerHTML = `<div class="iki"><div><h1>Yeni kayıt</h1><form class="kart">
     <label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off" placeholder="Örn. Ahmet Yılmaz"></label>
-    <label>Niyet<input name="niyet" required maxlength="140" autocomplete="off" placeholder="Seçin ya da yazın"></label>
+    <label>Niyet<textarea name="niyet" class="uzar" rows="1" required autocomplete="off" placeholder="Seçin ya da yazın"></textarea></label>
     <div class="oneri" data-alan="niyet">${ben.niyetler.map(n => `<button type="button" class="${niyetRenk(n)}">${kacis(n)}</button>`).join('')}</div>
     <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="Aracı olan kişi (isteğe bağlı)"></label>
     <label>Fiyat<input name="fiyat" maxlength="30" autocomplete="off" placeholder="Seçin ya da yazın (isteğe bağlı)"></label>
@@ -305,13 +308,14 @@ function kayitEkrani() {
   $('#pdfAc').onclick = pdfEkleAc;
   const f = $('form', ana);
   let istek = yeniIstek(), son = '';
-  for (const o of f.querySelectorAll('.oneri')) o.onclick = e => { if (e.target.type === 'button') f[o.dataset.alan].value = e.target.textContent; };
+  for (const o of f.querySelectorAll('.oneri')) o.onclick = e => { if (e.target.type === 'button') { f[o.dataset.alan].value = e.target.textContent; uzat(f.niyet); } };
+  uzarBagla(f);
   form(f, async v => {
     const icerik = v.ad + '\n' + v.niyet + '\n' + v.fiyat + '\n' + v.referans;
     if (son && son !== icerik) istek = yeniIstek();
     son = icerik;
     al(await api('ekle', { ...v, istek }));
-    istek = yeniIstek(); son = ''; f.reset(); f.ad.focus();
+    istek = yeniIstek(); son = ''; f.reset(); uzat(f.niyet); f.ad.focus();
   });
   $('#liste').onclick = async e => {
     const b = e.target.closest('button'), k = b && liste.find(x => x.no == b.dataset.no);
@@ -370,13 +374,13 @@ function pdfEkleAc() {
   };
   const kart = (dosyaAd, pdf, r) => {
     const k = document.createElement('fieldset');
-    k.innerHTML = `<legend>${kacis(dosyaAd)}</legend><p class="hata not"></p><label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off"></label><label>Niyet<textarea name="niyet" required maxlength="300"></textarea></label>
+    k.innerHTML = `<legend>${kacis(dosyaAd)}</legend><p class="hata not"></p><label>Kimin adına<input name="ad" required maxlength="80" autocomplete="off"></label><label>Niyet<textarea name="niyet" required></textarea></label>
       <label>Referans<input name="referans" maxlength="80" autocomplete="off" placeholder="İsteğe bağlı"></label><label>Fiyat<input name="fiyat" list="fiyatlar" maxlength="30" autocomplete="off" placeholder="İsteğe bağlı"></label><button type="button" class="sade sil" data-p="cikar">Bu PDF’i çıkar</button>`;
     const al = n => $(`[name=${n}]`, k), not = $('.not', k);
     al('ad').value = r.ad; al('niyet').value = r.niyet; al('referans').value = f.dernek.value;
     const bak = () => {
-      const ad = kucuk(al('ad').value.trim()), uzun = al('niyet').value.length > 300;
-      not.textContent = [r.not, ad && liste.some(x => !x.kesildi && kucuk(x.ad) === ad) ? 'Bu isim zaten bekleyenler arasında.' : '', uzun ? 'Niyet 300 harften uzun, kısaltın.' : ''].filter(Boolean).join(' ');
+      const ad = kucuk(al('ad').value.trim()), uzun = al('niyet').value.trim().length > 500;
+      not.textContent = [r.not, ad && liste.some(x => !x.kesildi && kucuk(x.ad) === ad) ? 'Bu isim zaten bekleyenler arasında.' : '', uzun ? 'Niyet 500 harften uzun, kısaltın.' : ''].filter(Boolean).join(' ');
       not.hidden = !not.textContent;
     };
     k.oninput = () => { if (al('ad').value.trim() && al('niyet').value.trim()) r.not = /birden fazla/.test(r.not) ? r.not : ''; bak(); };
@@ -401,14 +405,20 @@ function pdfEkleAc() {
   d.showModal();
 }
 const yeniIstek = () => Date.now() + '-' + Math.random().toString(36).slice(2);
+// Niyet kutusu yazı uzadıkça büyür; Enter alt satıra geçmez, formu gönderir
+const uzat = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + 'px'; };
+function uzarBagla(f) {
+  f.niyet.oninput = () => uzat(f.niyet);
+  f.niyet.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('button.ana', f).click(); } };
+}
 function duzenle(k) {
   const d = $('#duzenle'), f = $('form', d);
-  f.ad.value = k.ad; f.niyet.maxLength = k.belge ? 300 : 140; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || '';
+  f.ad.value = k.ad; f.niyet.value = k.niyet; f.fiyat.value = k.fiyat || ''; f.referans.value = k.referans || '';
   f.dernek.innerHTML = dernekSecenek(k.dernek); f.dernek.parentNode.hidden = !k.dernek;
   dernekReferans(f.dernek, () => [f.referans]); $('.hata', f).textContent = '';
   $('button[type=button]', f).onclick = () => d.close();
   form(f, async v => { al(await api('duzenle', { ...v, no: k.no })); d.close(); });
-  d.showModal();
+  uzarBagla(f); d.showModal(); uzat(f.niyet);
 }
 
 const arama = (ek = '') => `<div class="arac"><input type="search" aria-label="İsim ara" placeholder="İsim ara" autocomplete="off">${ek}</div><div id="liste"></div>`;
@@ -579,20 +589,31 @@ function en(m, y) {  // 1 birim boyda genişlik
   return w / 1000;
 }
 // Belgenin yerleşimi: { satir: [{ m, y: yazı, b: boy, t: taban çizgisi }], sus: [[süs, yüksekliği]] }
+const bolSatir = (m, y, b, gen) => {
+  const s = [''];
+  for (const w of m.split(' ')) { const d = (s[s.length - 1] + ' ' + w).trim(); if (s[s.length - 1] && en(d, y) * b > gen) s.push(w); else s[s.length - 1] = d; }
+  return s;
+};
 function yerlesim(k) {
   // Sığan en büyük boy: önce tek satır (tekAlt boyuna kadar), sonra en çok iki satır
   const sigdir = (m, y, ust, tekAlt, gen) => {
     const tek = Math.min(ust, Math.floor(gen / en(m, y)));
     if (tek >= tekAlt) return [[m], tek];
     for (let b = ust; ; b--) {
-      const s = [''];
-      for (const w of m.split(' ')) { const d = (s[s.length - 1] + ' ' + w).trim(); if (s[s.length - 1] && en(d, y) * b > gen) s.push(w); else s[s.length - 1] = d; }
+      const s = bolSatir(m, y, b, gen);
       if (b <= 10 || (s.length <= 2 && s.every(x => en(x, y) * b <= gen))) return [s, b];
     }
   };
-  const [ad, ab] = sigdir(buyuk(k.ad), 'I', 78, 52, 740), [ni, nb] = sigdir(niyetYazisi(k.niyet), 'N', 42, 42, 640);
+  const [ad, ab] = sigdir(buyuk(k.ad), 'I', 78, 52, 740), nm = niyetYazisi(k.niyet);
+  let [ni, nb] = sigdir(nm, 'N', 42, 42, 640), A = 52, B = 46, C = 74;
+  // Uzun niyet iki satırda küçük kalıyorsa daha çok satıra, çerçeveye değmeyen en büyük boyda yayılır
+  if (nb < 26) {
+    A = 46; B = 40; C = 52;
+    const yer = 412 - (ab * .72 + (ad.length - 1) * ab * 1.1 + A + B + C + 34 * .66);
+    for (nb = 26; ; nb--) { ni = bolSatir(nm, 'N', nb, 700); if (nb <= 10 || (ni.length - 1) * nb * 1.22 + nb * .66 <= yer) break; }
+  }
   // Hepsi tek blok sayılır ve sayfanın tam ortasına konur (büyük harf yüksekliği: isim .72, niyet .66)
-  const as = ab * 1.1, ns = nb * 1.22, A = 52, B = 46, C = 74, T = 34, satir = [];
+  const as = ab * 1.1, ns = nb * 1.22, T = 34, satir = [];
   let t = (595 - (ab * .72 + (ad.length - 1) * as + A + B + nb * .66 + (ni.length - 1) * ns + C + T * .66)) / 2 + ab * .72;
   ad.forEach((m, i) => satir.push({ m, y: 'I', b: ab, t: t + i * as }));
   const sus = t += (ad.length - 1) * as + A;
