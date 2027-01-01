@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'none'">
 <meta name="theme-color" content="#12273b">
 <title>Kurban Takip</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simge-192.png">
+<link rel="apple-touch-icon" href="simge-180.png">
+<meta name="apple-mobile-web-app-title" content="Kurban Takip">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&family=Outfit:wght@400;500;600;700&family=Tinos&display=swap">
 <style>
@@ -123,6 +127,16 @@ dialog p{margin:0 0 20px;font-size:19px;overflow-wrap:anywhere}
 .belgeler fieldset{display:grid;gap:12px;min-width:0;margin:0;padding:14px;border:1.5px solid #ddd3c6;border-radius:16px}
 .belgeler legend{padding:0 6px;font-weight:600;overflow-wrap:anywhere}
 textarea{display:block;width:100%;min-height:104px;padding:12px 15px;border:1.5px solid #a99f92;border-radius:14px;font:inherit;font-weight:400;font-size:18px;resize:vertical}
+#bildirim h2{margin-top:0}
+.kim a,.kim button{white-space:nowrap;flex:none}
+#zil{display:inline-flex;align-items:center;padding:0 11px}
+#zil.acik .ik{color:var(--altin)}
+#davet{max-width:560px;margin:18px auto 0;width:calc(100% - 32px)}
+#davet p{margin:0 0 14px}
+#bildirim p,#bildirim li{font-size:18px;margin:0 0 12px}
+#bildirim ol{margin:0 0 12px;padding-left:24px}
+#bildirim li{display:list-item;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#bildirim .sade{margin:0 0 6px -12px}
 textarea.uzar{min-height:54px;overflow:hidden;resize:none}
 textarea:focus{border-color:var(--gece)}
 textarea::placeholder{color:#7c7a76}
@@ -161,7 +175,7 @@ main{padding-top:28px}
 <body>
 <div id="kopuk" role="alert" hidden>Bağlantı yok. Son işleminiz kaydedilmemiş olabilir.</div>
 <header class="ust" hidden><div class="ic">
-  <div class="kim"><div><small>Hoş geldiniz</small><span></span></div><a target="_blank" rel="noopener" hidden>E-tablo</a><button class="sade" id="cikis">Çıkış</button></div>
+  <div class="kim"><div><small>Hoş geldiniz</small><span></span></div><a target="_blank" rel="noopener" hidden>E-tablo</a><button id="zil" aria-label="Bildirimler" hidden></button><button class="sade" id="cikis">Çıkış</button></div>
   <div class="durum">
     <div class="halka"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" pathLength="100"/><circle cx="50" cy="50" r="44" pathLength="100"/></svg><b></b><small>kesildi</small></div>
     <div><p></p></div>
@@ -169,7 +183,9 @@ main{padding-top:28px}
   </div>
 </div></header>
 <nav hidden><div></div></nav>
+<section id="davet" class="kart" hidden><p></p><div class="dugmeler"><button class="sade" data-v="0">Şimdi değil</button><button class="ana" data-v="1">Bildirimleri aç</button></div></section>
 <main></main>
+<dialog id="bildirim"><h2>Bildirimler</h2><div></div><p class="hata" role="alert"></p><div class="dugmeler"><button data-z="kapat">Kapat</button><button class="ana" data-z="ac">Bildirimleri aç</button></div></dialog>
 <dialog id="onay"><p></p><div class="dugmeler"><button data-d="0">Vazgeç</button><button class="ana" data-d="1"></button></div></dialog>
 <dialog id="onizle" aria-label="Belge önizlemesi"><div class="kagit"></div><div class="dugmeler"><button data-o="kapat">Kapat</button><button class="ana" data-o="indir">PDF indir</button></div></dialog>
 <dialog id="belge"><h2>PDF hazır</h2><p></p><button class="ana" data-b="indir">Telefona indir</button><button data-b="paylas"></button><button class="sade" data-b="kapat">Kapat</button></dialog>
@@ -189,7 +205,7 @@ main{padding-top:28px}
 const $ = (s, k = document) => k.querySelector(s), ana = $('main');
 const kacis = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ikon = d => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kesilenler': 'M20 6L9 17l-5-5', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', yukle: 'M12 16V4M7 9l5-5 5 5M5 20h14', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
+const IKON = { 'Kayıt': 'M12 5v14M5 12h14', 'Kesim': 'M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10', 'Kesilenler': 'M20 6L9 17l-5-5', 'Kişiler': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5', goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', zil: 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20.5a2.2 2.2 0 0 0 4 0', yukle: 'M12 16V4M7 9l5-5 5 5M5 20h14', pdf: 'M12 4v11M7 11l5 5 5-5M5 20h14' };
 // Bayram sabahı manzarası; "a" aynı sayfadaki iki çizimin renk tanımlarını ayırır
 const yildiz = [[60,40],[150,95],[245,30],[330,70],[455,36],[540,100],[660,28],[1010,50],[1090,120],[1170,38],[905,96],[760,72]];
 const koyun = (x, y, o, yon = 1) => `<g transform="translate(${x} ${y}) scale(${o * yon} ${o})"><path d="M-26 8v26M-14 10v25M14 10v25M25 8v26" stroke="#2b2320" stroke-width="6" stroke-linecap="round"/><path d="M-38 0c-8-12 2-24 13-22 4-11 19-13 26-5 9-7 23-3 25 7 12 0 17 14 9 22 2 12-13 18-22 12-8 8-22 7-28 0-11 5-24-2-23-14z" fill="#e9d6c0"/><path d="M-37 3c3 11 14 15 22 10 7 7 20 8 28 0 9 6 22 1 22-10 3-3 4-7 3-11-8 9-20 10-28 5-9 6-21 6-29 0-7 6-14 7-18 6z" fill="#c9a98d"/><path d="M34-26c8-6 20-2 24 7l5 10c2 5-3 9-8 8l-13-3c-9-2-13-16-8-22z" fill="#3a2d28"/><path d="M38-25c-12-8-20 6-11 12 7 4 13-3 8-8" fill="none" stroke="#f3b75f" stroke-width="5" stroke-linecap="round"/></g>`;
@@ -277,8 +293,9 @@ async function gir() {
   $('nav').hidden = false; $('nav>div').className = s.length > 3 ? 'dort' : '';
   $('nav>div').innerHTML = s.map(x => `<button data-s="${x}">${ikon(IKON[x])}${x}</button>`).join('');
   ac(s[0]);
+  bildirimYokla();
 }
-function cik() { gelen.clear(); ben = null; kod = ''; liste = []; depo.yaz(''); girisEkrani(); }
+function cik() { bildirimBirak(); $('#davet').hidden = true; gelen.clear(); ben = null; kod = ''; liste = []; depo.yaz(''); girisEkrani(); }
 $('#cikis').onclick = cik;
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b) ac(b.dataset.s); };
 function ac(s) {
@@ -896,6 +913,80 @@ function teslim(blob, ad) {
   };
   if (!d.open) d.showModal();
 }
+
+// --- Telefon bildirimleri ---
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const BILDIRIR = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const uygulamaGibi = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const neGelir = () => ben.gorev === 'Yönetici' ? 'Yeni kurban eklenince ve sizin eklediğiniz kesilince haber verir.' : ben.gorev === 'Kesim' ? 'Yeni kurban eklenince haber verir.' : 'Eklediğiniz kurban kesilince haber verir.';
+const hatirla = (a, d) => { try { if (d === undefined) return localStorage.getItem(a); localStorage.setItem(a, d); } catch { return null; } };
+let abone = null;
+const aboneVeri = a => { const k = a.toJSON(); return { uc: k.endpoint, acik: k.keys.p256dh, gizli: k.keys.auth }; };
+function zilCiz() {
+  const z = $('#zil'); z.hidden = !(BILDIRIR || IPHONE); z.innerHTML = ikon(IKON.zil); z.className = abone ? 'acik' : '';
+  z.setAttribute('aria-label', abone ? 'Bildirimler açık' : 'Bildirimler kapalı');
+  const d = $('#davet'); d.hidden = z.hidden || !!abone || hatirla('kurbanDavet') === 'hayir' || (BILDIRIR && Notification.permission === 'denied');
+  $('p', d).textContent = 'Bu telefona bildirim gelsin mi? ' + neGelir();
+}
+// Her girişte abonelik sunucuya yeniden yazılır: telefon başka birine geçmiş ya da kod değişmiş olabilir
+async function bildirimYokla() {
+  abone = null; zilCiz();
+  if (!BILDIRIR || Notification.permission !== 'granted') return;
+  try {
+    const a = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+    if (!a || !ben) return;
+    await api('bildirimAc', aboneVeri(a)); if (ben) { abone = a; zilCiz(); }
+  } catch {}
+}
+async function bildirimAc() {
+  // İzin sorusu düğmeye basar basmaz gelmeli, yoksa iPhone sormaz
+  if (await Notification.requestPermission() !== 'granted') throw Error(Notification.permission === 'denied' ? '' : 'İzin verilmedi. Yeniden deneyip “İzin Ver”e basın.');
+  await navigator.serviceWorker.register('sw.js');
+  const pm = (await navigator.serviceWorker.ready).pushManager, h = ben.anahtar.replace(/-/g, '+').replace(/_/g, '/');
+  const secenek = { userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(h), c => c.charCodeAt(0)) };
+  let a;
+  try { a = await pm.subscribe(secenek); } catch (x) {
+    const eski = await pm.getSubscription();
+    if (!eski) throw Error('Bu telefonda bildirim açılamadı. İnternetinizi kontrol edip tekrar deneyin.');
+    await eski.unsubscribe(); a = await pm.subscribe(secenek);
+  }
+  await api('bildirimAc', aboneVeri(a)); abone = a; zilCiz();
+  await api('bildirimDene', aboneVeri(a));
+}
+function bildirimBirak() {
+  if (abone && kod) api('bildirimKapat', { uc: abone.endpoint }).catch(() => {});
+  abone = null;
+  // Sunucuya ulaşılamasa da telefon aboneliği bırakır; sunucu bir sonraki gönderimde bunu anlar
+  if (BILDIRIR) navigator.serviceWorker.getRegistration().then(r => r?.pushManager.getSubscription()).then(a => a?.unsubscribe()).catch(() => {});
+}
+function bildirimPencere(mesaj) {
+  const d = $('#bildirim'), ic = $('div', d), dugme = $('[data-z=ac]', d), red = BILDIRIR && Notification.permission === 'denied';
+  $('.hata', d).textContent = ''; dugme.hidden = !!abone || !BILDIRIR || red; dugme.disabled = false; dugme.textContent = 'Bildirimleri aç';
+  if (abone) ic.innerHTML = `<p>${mesaj || 'Bu telefonda bildirimler açık.'} ${neGelir()}</p><button class="sade" data-z="dene">Deneme bildirimi gönder</button><br><button class="sade sil" data-z="birak">Bu telefonda kapat</button>`;
+  else if (red) ic.innerHTML = `<p>Bu telefonda bildirimlere izin verilmemiş.</p><p>${IPHONE ? 'Ayarlar > Bildirimler > Kurban Takip bölümünden izin verin, sonra buraya dönün.' : 'Adres çubuğundaki simgeye ya da uygulama simgesine basılı tutup Bilgi’ye dokunun, Bildirimler’e izin verin, sonra buraya dönün.'}</p>`;
+  else if (!BILDIRIR && IPHONE && !uygulamaGibi()) ic.innerHTML = `<p>iPhone’da bildirim için paneli bir kez ana ekrana eklemek gerekir:</p><ol><li>Bu sayfayı Safari’de açıp Paylaş düğmesine basın.</li><li>“Ana Ekrana Ekle”yi seçin. “Web Uygulaması Olarak Aç” yazısı çıkarsa açık kalsın.</li><li>Yeni simgeden girin, giriş kodunuzu yazın ve “Bildirimleri aç”a basın.</li></ol><p>Yeni simge çalışınca eskisini silebilirsiniz. Kayıtlarınız silinmez.</p>`;
+  else if (!BILDIRIR) ic.innerHTML = `<p>${IPHONE ? 'Bildirim için iPhone’un yazılımı iOS 16.4 veya daha yeni olmalı.' : 'Bu tarayıcı bildirim göstermiyor. Paneli Chrome’da açın.'}</p>`;
+  else ic.innerHTML = `<p>${neGelir()} Panel kapalıyken de gelir.</p>`;
+  if (!d.open) d.showModal();
+}
+$('#bildirim').onclick = async e => {
+  const d = $('#bildirim'), b = e.target.closest('button'), is = b?.dataset.z, h = $('.hata', d);
+  if (!is) return;
+  if (is === 'kapat') return d.close();
+  b.disabled = true; h.textContent = '';
+  try {
+    if (is === 'ac') { b.textContent = 'Bekleyin'; await bildirimAc(); bildirimPencere('Bildirimler açıldı, telefonunuza bir deneme bildirimi gönderildi.'); }
+    if (is === 'dene') { await api('bildirimDene', aboneVeri(abone)); b.textContent = 'Gönderildi'; setTimeout(() => { b.textContent = 'Deneme bildirimi gönder'; b.disabled = false; }, 4000); return; }
+    if (is === 'birak') { bildirimBirak(); hatirla('kurbanDavet', 'hayir'); zilCiz(); bildirimPencere(); }
+  } catch (x) { bildirimPencere(); h.textContent = x.message; }
+  b.disabled = false;
+};
+$('#zil').onclick = () => bildirimPencere();
+$('#davet').onclick = e => {
+  const v = e.target.dataset.v;
+  if (v === '0') { hatirla('kurbanDavet', 'hayir'); zilCiz(); }
+  if (v === '1') { bildirimPencere(); if (!$('[data-z=ac]').hidden) $('[data-z=ac]').click(); }
+};
 
 $('.ust').insertAdjacentHTML('afterbegin', sahne('u'));
 setInterval(yenile, 10000);
