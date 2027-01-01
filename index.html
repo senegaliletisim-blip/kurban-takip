@@ -234,8 +234,8 @@ function dernekReferans(secim, kutular) {
   secim.onchange = () => { for (const r of kutular()) if (!r.value.trim() || r.value === eski) r.value = secim.value; eski = secim.value; };
 }
 const dernekSecenek = d => ['', ...new Set([...ben.dernekler, ...(d ? [d] : [])])].map(x => `<option value="${kacis(x)}" ${x === (d || '') ? 'selected' : ''}>${x ? kacis(x) : 'Yok'}</option>`).join('');
-// Yüklenen dosyaların hepsi aynı adı taşır, numarası ayırır: "PDF 12"
-const adi = k => k.belge && /^(pdf|resim)$/i.test(k.ad) ? `${k.ad} ${k.no}` : k.ad;
+// Yüklenen dosyaların hepsi aynı adı taşır. Kesilince numarası, beklerken eklendiği saat ayırır: "PDF 12", "PDF (14:30)"
+const adi = k => k.belge && /^(pdf|resim)$/i.test(k.ad) ? `${k.ad} ${k.sira || `(${k.eklendi.slice(11)})`}` : k.ad;
 const niyetEtiket = n => !n ? '' : `<span class="niyet ${niyetRenk(n)}">${kacis(n)}</span>`;
 const DILIM = 'Africa/Dakar';  // e-tablonun saat dilimiyle aynı olmalı
 const kucuk = s => s.toLocaleLowerCase('tr');
@@ -499,7 +499,7 @@ function ciz() {
   document.querySelectorAll('.kimin button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === kimin));
   if (sayfa === 'Kayıt') {
     const g = guncel.filter(kiminde).reverse();
-    yaz(g.length ? '<ul>' + g.map(k => `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${referansYazi(k)}Ekleyen ${kacis(k.ekleyen)}</small></div>
+    yaz(g.length ? '<ul>' + g.map(k => `<li class="kayit ${k.kesildi ? 'tamam' : ''}"><span class="no" aria-label="${k.sira ? `Kesim no ${k.sira}` : 'Henüz kesilmedi'}">${k.sira || '–'}</span><div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${referansYazi(k)}Ekleyen ${kacis(k.ekleyen)}</small></div>
         ${k.kesildi ? `<span class="etiket">Kesildi ${k.saat.slice(11)}</span>` : ben.gorev !== 'Yönetici' && k.ekleyen !== ben.ad ? '<span class="etiket">Bekliyor</span>' : `<div class="islem"><button class="sade" data-is="duzenle" data-no="${k.no}">Düzenle</button><button class="sade sil" data-is="sil" data-no="${k.no}">Sil</button></div>`}</li>`).join('') + '</ul>'
       : `<p class="bos kart">${t && kimin === 'benim' ? 'Eklediğiniz bekleyen kayıt yok.' : t ? 'Bekleyen kayıt yok. Önceki günlerde kesilenler “Kesilenler” sayfasında.' : 'Henüz kayıt yok. İlk ismi formdan ekleyin.'}</p>`);
   } else if (sayfa === 'Kesim') {
@@ -520,7 +520,7 @@ function ciz() {
       gunler.has(g) ? gunler.get(g).push(k) : gunler.set(g, [k]);
     }
     const gunAdi = g => !g ? 'Tarihi yok' : new Date(g + 'T12:00Z').toLocaleDateString('tr-TR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
-    yaz(gunler.size ? [...gunler].map(([g, l]) => `<h2>${gunAdi(g)}<span>${l.length} kurban</span></h2><ul>` + l.map(k => `<li class="kayit tamam"><span class="no" aria-label="Kayıt no ${k.no}">${k.no}</span>
+    yaz(gunler.size ? [...gunler].map(([g, l]) => `<h2>${gunAdi(g)}<span>${l.length} kurban</span></h2><ul>` + l.map(k => `<li class="kayit tamam"><span class="no" aria-label="${k.sira ? `Kesim no ${k.sira}` : 'Henüz kesilmedi'}">${k.sira || '–'}</span>
       <div class="bilgi"><b>${kacis(k.ad)}</b>${niyetEtiket(k.niyet)}${fiyatEtiket(k.fiyat)}<br>${gozDugme(k)}<small>${k.saat ? `Saat ${k.saat.slice(11)}, kesen` : 'Kesen'} ${kacis(k.kesen || 'belirtilmemiş')}<br>${referansYazi(k)}Ekleyen ${kacis(k.ekleyen)}</small></div>
       ${pdfAlir() ? pdfDugme(k) : ''}${keser() ? `<div class="islem"><button class="sade" data-is="kes" data-no="${k.no}" ${bekleyen.has(k.no) ? 'disabled' : ''}>İşareti kaldır</button></div>` : ''}</li>`).join('') + '</ul>').join('')
       : `<p class="bos kart">${ara && hepsi.length ? 'Kesilenlerde bu isim yok.' : 'Önceki günlerden kesilen yok. Bugün kesilenler gün bitince buraya geçer.'}</p>`);
@@ -759,7 +759,7 @@ async function aylikPdf(ay, kayitlar, hepsi, kim, baslik) {
   const G = 595, Y = 842, K = 36, B = 9, S = 12, gun = s => s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)}` : '–';
   const para = f => /^\d+$/.test(f) ? Number(f).toLocaleString('tr-TR') : f.replace(/€/g, ' EUR').replace(/\$/g, ' USD').replace(/₺/g, ' TL').replace(/£/g, ' GBP');
   const fiyatli = ben.gorev !== 'Kesim';
-  const kolon = [['No', 30, k => String(k.no)], ['Kayıt', 60, k => gun(k.eklendi)], ['Kimin adına', fiyatli ? 140 : 175, k => k.ad],
+  const kolon = [['No', 30, k => String(k.sira || '–')], ['Kayıt', 60, k => gun(k.eklendi)], ['Kimin adına', fiyatli ? 140 : 175, k => k.ad],
     ['Niyet', fiyatli ? 147 : 184, k => k.niyet], ...(fiyatli ? [['Fiyat', 72, k => para(k.fiyat || '')]] : []), ['Durum', 74, k => k.kesildi ? `Kesildi ${gun(k.saat)}` : 'Bekliyor']];
   // Her harf ve resim belgede bir kez durur, sayfalar onlara adıyla başvurur
   const kaynak = new Map(), yazilamayan = kayitlar.some(k => kolon.some(c => uydur(buyuk(c[2](k)), 'N') === null));
